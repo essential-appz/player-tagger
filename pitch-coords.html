@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Pitch Coordinates</title>
+  <style>
+    body { background: #222; display: flex; justify-content: center; padding: 40px; font-family: monospace; }
+    .label { font-size: 11px; fill: #fff; }
+    .coord { font-size: 10px; fill: #FFD700; }
+    .zone  { font-size: 13px; fill: rgba(255,255,255,0.5); font-weight: bold; }
+    .line-label { font-size: 10px; fill: #7ff; }
+  </style>
+</head>
+<body>
+<svg viewBox="-80 -20 570 650" style="width:500px; max-width:100%;">
+
+  <!-- Field background -->
+  <rect width="400" height="600" fill="#4CAF50"/>
+
+  <!-- Field border -->
+  <rect x="10" y="10" width="380" height="580" fill="none" stroke="white" stroke-width="3"/>
+
+  <!-- Goal areas -->
+  <rect x="130" y="10"  width="140" height="60"  fill="none" stroke="white" stroke-width="2"/>
+  <rect x="130" y="530" width="140" height="60"  fill="none" stroke="white" stroke-width="2"/>
+
+  <!-- Goal area bottom lines extended to sidelines -->
+  <line x1="10" y1="70"  x2="390" y2="70"  stroke="white" stroke-width="2"/>
+  <line x1="10" y1="530" x2="390" y2="530" stroke="white" stroke-width="2"/>
+
+
+  <!-- Goal boxes -->
+  <rect x="170" y="10"  width="60" height="30" fill="none" stroke="white" stroke-width="2"/>
+  <rect x="170" y="560" width="60" height="30" fill="none" stroke="white" stroke-width="2"/>
+
+  <!-- Goals -->
+  <rect x="185" y="5"   width="30" height="10" fill="white" stroke="black" stroke-width="1"/>
+  <rect x="185" y="585" width="30" height="10" fill="white" stroke="black" stroke-width="1"/>
+
+  <!-- 45m lines -->
+  <line x1="10" y1="200" x2="390" y2="200" stroke="white" stroke-width="2"/>
+  <line x1="10" y1="400" x2="390" y2="400" stroke="white" stroke-width="2"/>
+
+  <!-- Halfway line -->
+  <line x1="10" y1="300" x2="390" y2="300" stroke="white" stroke-width="2" stroke-dasharray="10,5"/>
+
+  <!-- 21m lines -->
+  <line x1="10" y1="97"  x2="390" y2="97"  stroke="white" stroke-width="2"/>
+  <line x1="10" y1="503" x2="390" y2="503" stroke="white" stroke-width="2"/>
+
+  <!-- Zone labels -->
+  <text x="200" y="155" text-anchor="middle" class="zone">LONG</text>
+  <text x="200" y="305" text-anchor="middle" class="zone">MEDIUM</text>
+  <text x="200" y="455" text-anchor="middle" class="zone">SHORT</text>
+
+  <!-- === CORNER COORDS === -->
+  <!-- Top-left -->
+  <text x="10" y="8"  class="coord" text-anchor="start">(10, 10)</text>
+  <!-- Top-right -->
+  <text x="390" y="8" class="coord" text-anchor="end">(390, 10)</text>
+  <!-- Bottom-left -->
+  <text x="10" y="600" class="coord" text-anchor="start">(10, 590)</text>
+  <!-- Bottom-right -->
+  <text x="390" y="600" class="coord" text-anchor="end">(390, 590)</text>
+
+  <!-- === LINE COORDS (right side) === -->
+  <!-- Goal area bottom lines -->
+  <text x="395" y="74"  class="line-label" text-anchor="start">y=70 (13m)</text>
+  <!-- 21m top -->
+  <text x="395" y="101" class="line-label" text-anchor="start">y=97 (21m)</text>
+  <!-- 45m top -->
+  <text x="395" y="204" class="line-label" text-anchor="start">y=200 (45m)</text>
+  <!-- Halfway -->
+  <text x="395" y="304" class="line-label" text-anchor="start">y=300 (halfway)</text>
+  <!-- 45m bottom -->
+  <text x="395" y="404" class="line-label" text-anchor="start">y=400 (45m)</text>
+  <!-- 21m bottom -->
+  <text x="395" y="507" class="line-label" text-anchor="start">y=503 (21m)</text>
+  <!-- Goal area bottom line -->
+  <text x="395" y="534" class="line-label" text-anchor="start">y=530 (13m)</text>
+
+  <!-- === X-AXIS LABELS (bottom) === -->
+  <text x="10"  y="620" class="coord" text-anchor="middle">x=10</text>
+  <text x="130" y="620" class="coord" text-anchor="middle">x=130</text>
+  <text x="200" y="620" class="coord" text-anchor="middle">x=200</text>
+  <text x="270" y="620" class="coord" text-anchor="middle">x=270</text>
+  <text x="390" y="620" class="coord" text-anchor="middle">x=390</text>
+
+  <!-- Tick marks for x positions -->
+  <line x1="10"  y1="590" x2="10"  y2="610" stroke="#FFD700" stroke-width="1"/>
+  <line x1="130" y1="590" x2="130" y2="610" stroke="#FFD700" stroke-width="1"/>
+  <line x1="200" y1="590" x2="200" y2="610" stroke="#FFD700" stroke-width="1"/>
+  <line x1="270" y1="590" x2="270" y2="610" stroke="#FFD700" stroke-width="1"/>
+  <line x1="390" y1="590" x2="390" y2="610" stroke="#FFD700" stroke-width="1"/>
+
+  <!-- Zone boundary annotations (left side) -->
+  <text x="5" y="204" class="coord" text-anchor="end">200</text>
+  <text x="5" y="304" class="coord" text-anchor="end">300</text>
+  <text x="5" y="404" class="coord" text-anchor="end">400</text>
+
+  <!-- Direction arrow -->
+  <g transform="translate(200, 300)">
+    <line x1="0" y1="50" x2="0" y2="-50" stroke="white" stroke-width="2" opacity="0.5"/>
+    <polygon points="0,-50 -6,-40 6,-40" fill="white" opacity="0.5"/>
+  </g>
+
+  <!-- OUR / OPP goal labels -->
+  <text x="200" y="25" text-anchor="middle" style="font-size:11px; fill:#FFD700; font-weight:bold;">OPP GOAL</text>
+  <text x="200" y="598" text-anchor="middle" style="font-size:11px; fill:#FFD700; font-weight:bold;">OUR GOAL</text>
+
+</svg>
+</body>
+</html>
