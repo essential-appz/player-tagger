@@ -1761,7 +1761,73 @@
                 transform: translateY(0);
             }
         }
+
+        /* ===== LIVE SHARE / VIEWER MODE ===== */
+        body.viewer-mode .tagger-only { display: none !important; }
+
+        .viewer-banner {
+            background: linear-gradient(135deg, #1a237e, #283593);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        body.viewer-mode .viewer-banner { display: flex; }
+
+        .sync-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4CAF50;
+            flex-shrink: 0;
+        }
+
+        .sync-dot.stale { background: #FF9800; }
+        .sync-dot.error { background: #f44336; }
+
+        .game-code-display {
+            font-size: 36px;
+            font-weight: bold;
+            text-align: center;
+            letter-spacing: 6px;
+            color: #2196F3;
+            padding: 20px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: monospace;
+        }
+
+        .share-url-box {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            word-break: break-all;
+            font-size: 12px;
+            color: #555;
+        }
     </style>
+    <!-- Firebase SDK (for Live Share) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 </head>
 <body>
     <!-- Splash Screen -->
@@ -1776,19 +1842,31 @@
 
     <div class="header">
         <div class="header-left">
-            <button onclick="openNewGameModal()" class="header-btn">⚙️ Settings</button>
-            <button id="headerInMatchBtn" onclick="setGameMode('in-match')" class="header-btn mode-btn active-mode">In-Match</button>
-            <button id="headerPostMatchBtn" onclick="setGameMode('post-match')" class="header-btn mode-btn">Post-Match</button>
-            <button id="headerPreloadBtn" onclick="openPreloadModal()" class="header-btn" style="display:none;">Pre-load Data</button>
+            <button onclick="openNewGameModal()" class="header-btn tagger-only">⚙️ Settings</button>
+            <button id="headerInMatchBtn" onclick="setGameMode('in-match')" class="header-btn mode-btn active-mode tagger-only">In-Match</button>
+            <button id="headerPostMatchBtn" onclick="setGameMode('post-match')" class="header-btn mode-btn tagger-only">Post-Match</button>
+            <button id="headerPreloadBtn" onclick="openPreloadModal()" class="header-btn tagger-only" style="display:none;">Pre-load Data</button>
         </div>
         <h1>Player Tagger <span class="version">v3.0</span></h1>
         <div class="header-right">
-            <button onclick="openLicenseModal()" class="header-btn premium-badge" id="premiumBadge">
+            <button onclick="openLicenseModal()" class="header-btn premium-badge tagger-only" id="premiumBadge">
                 ⭐ Premium
             </button>
-            <a href="guide.html" target="_blank" class="header-btn">
+            <a href="guide.html" target="_blank" class="header-btn tagger-only">
                 📖 User Guide
             </a>
+        </div>
+    </div>
+
+    <!-- Viewer Banner (shown only in viewer mode) -->
+    <div id="viewerBanner" class="viewer-banner">
+        <div>
+            <div style="font-size:11px; opacity:0.75;">Live View &middot; Code: <strong id="viewerCodeDisplay"></strong></div>
+            <div id="viewerGameName" style="font-weight:bold; font-size:16px; margin-top:2px;"></div>
+        </div>
+        <div class="sync-status">
+            <div class="sync-dot stale" id="syncDot"></div>
+            <span id="syncStatusText">Connecting...</span>
         </div>
     </div>
 
@@ -1799,9 +1877,10 @@
     </div>
 
     <div class="controls">
-        <button class="control-btn primary icon-btn" onclick="saveProgress()" title="Save Game Progress">💾</button>
-        <button class="control-btn primary icon-btn" onclick="downloadCSV()" title="Download CSV">⬇️</button>
-        <button class="control-btn primary icon-btn" onclick="document.getElementById('csvImport').click()" title="Import CSV">📂</button>
+        <button class="control-btn primary icon-btn tagger-only" onclick="saveProgress()" title="Save Game Progress">💾</button>
+        <button class="control-btn primary icon-btn tagger-only" onclick="downloadCSV()" title="Download CSV">⬇️</button>
+        <button class="control-btn primary icon-btn tagger-only" onclick="document.getElementById('csvImport').click()" title="Import CSV">📂</button>
+        <button class="control-btn primary tagger-only" id="shareBtn" onclick="openShareModal()" title="Share live session with viewers">📡 Share</button>
         <button class="control-btn warning" onclick="openTimeline()">Timeline</button>
         <button class="control-btn warning" onclick="openReportsModal()">Reports</button>
         <button class="control-btn warning" onclick="openKOMapModal()">KO Map</button>
@@ -1828,7 +1907,7 @@
 
     <input type="file" id="csvImport" accept=".csv" style="display: none;" onchange="importCSV(event)">
 
-    <div class="section">
+    <div class="section tagger-only">
         <h2>Game Period</h2>
         <div class="button-grid">
             <button class="period-btn" onclick="setPeriod(this, '1st Half Started')">Start 1st Half</button>
@@ -1968,7 +2047,7 @@
         </div>
     </div>
 
-    <div id="splitLayout">
+    <div id="splitLayout" class="tagger-only">
     <div id="leftPanel">
 
     <div style="display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:6px;">
@@ -2018,7 +2097,7 @@
         </div>
     </div>
 
-    <div class="recent-events">
+    <div class="recent-events tagger-only">
         <h3>Logged Events</h3>
         <div style="margin-bottom: 10px; padding: 10px; background: #f5f5f5; border-radius: 6px;">
             <div style="margin-bottom: 8px;">
@@ -2100,7 +2179,7 @@
         </div>
     </div>
 
-    <div class="section">
+    <div class="section tagger-only">
         <h2 onclick="toggleSection('ckMatrixSection')" style="cursor: pointer; user-select: none;">
             <span id="ckMatrixToggle">▶</span> Our Event Matrix
         </h2>
@@ -2122,7 +2201,7 @@
         </div>
     </div>
 
-    <div class="section">
+    <div class="section tagger-only">
         <h2 onclick="toggleSection('oppMatrixSection')" style="cursor: pointer; user-select: none;">
             <span id="oppMatrixToggle">▶</span> Opposition Event Matrix
         </h2>
@@ -2724,6 +2803,7 @@
             updatePremiumUI();
             updateModeUI();
             updateVideoVisibility();
+            checkViewerMode();
         }
 
         // ============================================
@@ -7018,6 +7098,9 @@
                 // Open settings modal to end game
                 openNewGameModal();
             }
+
+            // Push period change to Firebase if sharing
+            pushToFirebase();
         }
 
         function startTimer(startSeconds) {
@@ -7315,6 +7398,9 @@
 
             // Update possession display based on event
             updatePossessionFromEvent(selectedDescriptors, currentType);
+
+            // Push to Firebase if sharing
+            pushToFirebase();
         }
 
         function setTeamFilter(team) {
@@ -8723,6 +8809,262 @@
             // Optional: Show "Offline" indicator
         });
 
+        // ============================================
+        // LIVE SHARE / VIEWER MODE
+        // ============================================
+
+        // --- Firebase Configuration ---
+        // To enable Live Share:
+        // 1. Go to https://console.firebase.google.com and create a project
+        // 2. Add a web app, then enable Realtime Database (start in test mode)
+        // 3. Copy your project config below, replacing the placeholder values
+        const firebaseConfig = {
+            apiKey: "AIzaSyCsNxVEmfoelfqlANeLjQVoP-pJNHA--vs",
+            authDomain: "player-tagger-live-3d048.firebaseapp.com",
+            databaseURL: "https://player-tagger-live-3d048-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "player-tagger-live-3d048",
+            storageBucket: "player-tagger-live-3d048.firebasestorage.app",
+            messagingSenderId: "880731514887",
+            appId: "1:880731514887:web:12f698ddb5ebc3211ee2a2"
+        };
+
+        let firebaseApp = null;
+        let firebaseDb = null;
+        let sessionCode = null;
+        let viewerMode = false;
+        let shareActive = false;
+        let syncIntervalId = null;
+
+        function isFirebaseConfigured() {
+            return firebaseConfig.apiKey !== 'YOUR_API_KEY';
+        }
+
+        function initFirebase() {
+            if (!isFirebaseConfigured()) {
+                console.warn('[LiveShare] Firebase not configured. Fill in firebaseConfig to enable Live Share.');
+                return false;
+            }
+            try {
+                if (!firebaseApp) {
+                    firebaseApp = firebase.initializeApp(firebaseConfig);
+                }
+                if (!firebaseDb) {
+                    firebaseDb = firebase.database();
+                }
+                return true;
+            } catch (e) {
+                console.error('[LiveShare] Firebase init failed:', e);
+                return false;
+            }
+        }
+
+        function checkViewerMode() {
+            const params = new URLSearchParams(window.location.search);
+            const watchCode = params.get('watch');
+            if (watchCode) {
+                viewerMode = true;
+                sessionCode = watchCode.toUpperCase();
+                document.body.classList.add('viewer-mode');
+                // Show viewer banner with code
+                const codeEl = document.getElementById('viewerCodeDisplay');
+                if (codeEl) codeEl.textContent = sessionCode;
+                startViewer();
+            } else {
+                // Tagger: restore any active share session
+                const savedCode = localStorage.getItem('liveShareCode');
+                if (savedCode && isFirebaseConfigured()) {
+                    sessionCode = savedCode;
+                    shareActive = true;
+                    if (syncIntervalId) clearInterval(syncIntervalId);
+                    syncIntervalId = setInterval(pushToFirebase, 5 * 60 * 1000);
+                    console.log('[LiveShare] Resumed sharing session:', sessionCode);
+                }
+            }
+        }
+
+        function startViewer() {
+            if (!initFirebase()) {
+                setSyncStatus('error', 'Firebase not configured');
+                return;
+            }
+            setSyncStatus('stale', 'Connecting...');
+            firebaseDb.ref('sessions/' + sessionCode).on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (!data) {
+                    setSyncStatus('error', 'Session not found');
+                    return;
+                }
+                applyRemoteState(data);
+                setSyncStatus('live', 'Live');
+            }, (error) => {
+                setSyncStatus('error', 'Connection error');
+                console.error('[LiveShare] Viewer error:', error);
+            });
+        }
+
+        function applyRemoteState(data) {
+            gameName = data.gameName || '';
+            team1Name = data.team1Name || 'Us';
+            team2Name = data.team2Name || 'Opposition';
+            events = data.events || [];
+            htOurGoals = data.htOurGoals !== undefined ? data.htOurGoals : null;
+            htOurPoints = data.htOurPoints !== undefined ? data.htOurPoints : null;
+            htOppGoals = data.htOppGoals !== undefined ? data.htOppGoals : null;
+            htOppPoints = data.htOppPoints !== undefined ? data.htOppPoints : null;
+            currentPeriod = data.currentPeriod || 'Not Started';
+            ourPlayerNames = data.ourPlayerNames || {};
+            oppPlayerNames = data.oppPlayerNames || {};
+
+            updateScoreboard();
+            updateMatrix();
+            updatePeriodStatus();
+
+            const viewerGameName = document.getElementById('viewerGameName');
+            if (viewerGameName) {
+                viewerGameName.textContent = gameName || (team1Name + ' v ' + team2Name);
+            }
+            const statLabels = document.querySelectorAll('.stat-label');
+            if (statLabels[0]) statLabels[0].textContent = team1Name;
+            if (statLabels[2]) statLabels[2].textContent = team2Name;
+        }
+
+        function setSyncStatus(state, text) {
+            const dot = document.getElementById('syncDot');
+            const statusText = document.getElementById('syncStatusText');
+            if (dot) {
+                dot.className = 'sync-dot';
+                if (state === 'error') dot.classList.add('error');
+                else if (state === 'stale') dot.classList.add('stale');
+                // 'live' = green (default)
+            }
+            if (statusText) statusText.textContent = text;
+        }
+
+        // ---- Tagger: Share functions ----
+
+        function generateSessionCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        function openShareModal() {
+            if (!isFirebaseConfigured()) {
+                alert('Live Share requires Firebase to be configured.\n\nOpen player-app.html in a text editor and find the firebaseConfig section near the bottom of the script. Follow the instructions there to set up a free Firebase project.');
+                return;
+            }
+            if (!initFirebase()) {
+                alert('Could not connect to Firebase. Check the console for details.');
+                return;
+            }
+
+            if (!sessionCode) {
+                sessionCode = generateSessionCode();
+                localStorage.setItem('liveShareCode', sessionCode);
+            }
+
+            shareActive = true;
+            pushToFirebase();
+
+            if (syncIntervalId) clearInterval(syncIntervalId);
+            syncIntervalId = setInterval(pushToFirebase, 5 * 60 * 1000);
+
+            document.getElementById('shareCodeDisplay').textContent = sessionCode;
+            const url = window.location.origin + window.location.pathname + '?watch=' + sessionCode;
+            document.getElementById('shareUrlDisplay').textContent = url;
+            document.getElementById('shareModal').classList.add('active');
+        }
+
+        function closeShareModal() {
+            document.getElementById('shareModal').classList.remove('active');
+        }
+
+        function copyShareCode() {
+            const code = document.getElementById('shareCodeDisplay').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                const btn = document.getElementById('copyCodeBtn');
+                const orig = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => { btn.textContent = orig; }, 2000);
+            });
+        }
+
+        function copyShareUrl() {
+            const url = document.getElementById('shareUrlDisplay').textContent;
+            navigator.clipboard.writeText(url).then(() => {
+                const btn = document.getElementById('copyUrlBtn');
+                const orig = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => { btn.textContent = orig; }, 2000);
+            });
+        }
+
+        function stopSharing() {
+            if (!confirm('Stop sharing this session? Viewers will lose their live connection.')) return;
+            shareActive = false;
+            sessionCode = null;
+            localStorage.removeItem('liveShareCode');
+            if (syncIntervalId) {
+                clearInterval(syncIntervalId);
+                syncIntervalId = null;
+            }
+            closeShareModal();
+        }
+
+        function pushToFirebase() {
+            if (!shareActive || !sessionCode || !firebaseDb) return;
+            const data = {
+                gameName: gameName,
+                team1Name: team1Name,
+                team2Name: team2Name,
+                events: events,
+                currentPeriod: currentPeriod,
+                htOurGoals: htOurGoals,
+                htOurPoints: htOurPoints,
+                htOppGoals: htOppGoals,
+                htOppPoints: htOppPoints,
+                ourPlayerNames: ourPlayerNames,
+                oppPlayerNames: oppPlayerNames,
+                lastUpdated: Date.now()
+            };
+            firebaseDb.ref('sessions/' + sessionCode).set(data)
+                .catch((e) => console.error('[LiveShare] Push failed:', e));
+        }
+
     </script>
+
+    <!-- Share Modal -->
+    <div id="shareModal" class="modal">
+        <div class="modal-content" style="max-width:420px; width:90%;">
+            <div class="modal-header">
+                <h2>📡 Live Share</h2>
+                <button class="modal-close" onclick="closeShareModal()">&times;</button>
+            </div>
+            <p style="font-size:13px; color:#555; margin-bottom:5px;">Share this code or URL with viewers. They can open the same app URL and watch a live read-only view.</p>
+
+            <div class="game-code-display" id="shareCodeDisplay"></div>
+
+            <div class="share-url-box">
+                <span id="shareUrlDisplay" style="flex:1;"></span>
+                <button id="copyUrlBtn" onclick="copyShareUrl()" style="white-space:nowrap; padding:5px 10px; border:1px solid #ccc; border-radius:4px; background:#f5f5f5; cursor:pointer; font-size:11px; flex-shrink:0;">Copy URL</button>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-bottom:15px;">
+                <button id="copyCodeBtn" onclick="copyShareCode()" class="modal-btn primary" style="background:#2196F3;">Copy Code</button>
+            </div>
+
+            <div style="background:#e8f5e9; padding:10px; border-radius:6px; margin-bottom:15px; font-size:12px; color:#2e7d32;">
+                <strong>Auto-sync:</strong> Data pushes to viewers after each event and every 5 minutes automatically.
+            </div>
+
+            <div style="display:flex; gap:8px;">
+                <button class="modal-btn primary" onclick="closeShareModal()">Done</button>
+                <button class="modal-btn" onclick="stopSharing()" style="background:#f44336;">Stop Sharing</button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
