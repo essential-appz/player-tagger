@@ -1,17 +1,21 @@
 // Service Worker for Player Tagger PWA
 // Version 1.2.0
 
-const CACHE_NAME = 'player-tagger-v1.2.0';
+const CACHE_NAME = 'player-tagger-v1.3.0';
 const RUNTIME_CACHE = 'player-tagger-runtime';
 
 // Files to cache on install
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './player-app.html',
   './manifest.json',
   './generate-license-keys.html',
   './icons/icon-192x192.png',
-  './icons/icon-512x512.png'
+  './icons/icon-512x512.png',
+  // Firebase SDK - cached so Live Share loads even on first offline open
+  'https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js',
+  'https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js'
 ];
 
 // Install event - cache app shell
@@ -48,13 +52,15 @@ self.addEventListener('activate', (event) => {
 
 // Fetch event - serve from cache, fallback to network
 self.addEventListener('fetch', (event) => {
-  // Skip cross-origin requests
-  if (!event.request.url.startsWith(self.location.origin)) {
+  // Skip chrome-extension and other non-http requests
+  if (!event.request.url.startsWith('http')) {
     return;
   }
 
-  // Skip chrome-extension and other non-http requests
-  if (!event.request.url.startsWith('http')) {
+  // Only handle same-origin and known cross-origin CDN resources
+  const isSameOrigin = event.request.url.startsWith(self.location.origin);
+  const isCachedCDN = event.request.url.startsWith('https://www.gstatic.com/firebasejs/');
+  if (!isSameOrigin && !isCachedCDN) {
     return;
   }
 

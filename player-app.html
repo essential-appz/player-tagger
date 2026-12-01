@@ -8838,6 +8838,10 @@
         }
 
         function initFirebase() {
+            if (typeof firebase === 'undefined') {
+                console.warn('[LiveShare] Firebase SDK not loaded (offline?)');
+                return false;
+            }
             if (!isFirebaseConfigured()) {
                 console.warn('[LiveShare] Firebase not configured. Fill in firebaseConfig to enable Live Share.');
                 return false;
