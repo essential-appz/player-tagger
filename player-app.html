@@ -2789,6 +2789,23 @@
         // Event selection state
         let selectedEventIndices = new Set();
 
+        // Live Share state
+        const firebaseConfig = {
+            apiKey: "AIzaSyCsNxVEmfoelfqlANeLjQVoP-pJNHA--vs",
+            authDomain: "player-tagger-live-3d048.firebaseapp.com",
+            databaseURL: "https://player-tagger-live-3d048-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "player-tagger-live-3d048",
+            storageBucket: "player-tagger-live-3d048.firebasestorage.app",
+            messagingSenderId: "880731514887",
+            appId: "1:880731514887:web:12f698ddb5ebc3211ee2a2"
+        };
+        let firebaseApp = null;
+        let firebaseDb = null;
+        let sessionCode = null;
+        let viewerMode = false;
+        let shareActive = false;
+        let syncIntervalId = null;
+
         // Initialize
         function init() {
             checkLicenseStatus();
@@ -8814,26 +8831,7 @@
         // ============================================
 
         // --- Firebase Configuration ---
-        // To enable Live Share:
-        // 1. Go to https://console.firebase.google.com and create a project
-        // 2. Add a web app, then enable Realtime Database (start in test mode)
-        // 3. Copy your project config below, replacing the placeholder values
-        const firebaseConfig = {
-            apiKey: "AIzaSyCsNxVEmfoelfqlANeLjQVoP-pJNHA--vs",
-            authDomain: "player-tagger-live-3d048.firebaseapp.com",
-            databaseURL: "https://player-tagger-live-3d048-default-rtdb.europe-west1.firebasedatabase.app",
-            projectId: "player-tagger-live-3d048",
-            storageBucket: "player-tagger-live-3d048.firebasestorage.app",
-            messagingSenderId: "880731514887",
-            appId: "1:880731514887:web:12f698ddb5ebc3211ee2a2"
-        };
-
-        let firebaseApp = null;
-        let firebaseDb = null;
-        let sessionCode = null;
-        let viewerMode = false;
-        let shareActive = false;
-        let syncIntervalId = null;
+        // firebaseConfig and state variables are declared at the top of the script.
 
         function isFirebaseConfigured() {
             return firebaseConfig.apiKey !== 'YOUR_API_KEY';
