@@ -2805,6 +2805,7 @@
         let viewerMode = false;
         let shareActive = false;
         let syncIntervalId = null;
+        let viewerClockInterval = null;
 
         // Initialize
         function init() {
@@ -8921,6 +8922,22 @@
             updateMatrix();
             updatePeriodStatus();
 
+            // Sync game clock
+            if (viewerClockInterval) clearInterval(viewerClockInterval);
+            if (data.timerRunning && data.timerPushedAt) {
+                const baseSeconds = data.timerSeconds || 0;
+                const pushedAt = data.timerPushedAt;
+                const tick = () => {
+                    timerSeconds = baseSeconds + Math.floor((Date.now() - pushedAt) / 1000);
+                    updateClockDisplay();
+                };
+                tick();
+                viewerClockInterval = setInterval(tick, 1000);
+            } else {
+                timerSeconds = data.timerSeconds || 0;
+                updateClockDisplay();
+            }
+
             const viewerGameName = document.getElementById('viewerGameName');
             if (viewerGameName) {
                 viewerGameName.textContent = gameName || (team1Name + ' v ' + team2Name);
@@ -9030,6 +9047,9 @@
                 htOppPoints: htOppPoints,
                 ourPlayerNames: ourPlayerNames,
                 oppPlayerNames: oppPlayerNames,
+                timerSeconds: timerSeconds,
+                timerRunning: timerInterval !== null,
+                timerPushedAt: Date.now(),
                 lastUpdated: Date.now()
             };
             firebaseDb.ref('sessions/' + sessionCode).set(data)
