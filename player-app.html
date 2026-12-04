@@ -8878,6 +8878,7 @@
                 if (savedCode && isFirebaseConfigured()) {
                     sessionCode = savedCode;
                     shareActive = true;
+                    initFirebase();
                     if (syncIntervalId) clearInterval(syncIntervalId);
                     syncIntervalId = setInterval(pushToFirebase, 5 * 60 * 1000);
                     console.log('[LiveShare] Resumed sharing session:', sessionCode);
