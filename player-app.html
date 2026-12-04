@@ -8910,7 +8910,8 @@
             gameName = data.gameName || '';
             team1Name = data.team1Name || 'Us';
             team2Name = data.team2Name || 'Opposition';
-            events = data.events || [];
+            const rawEvents = data.events || [];
+            events = Array.isArray(rawEvents) ? rawEvents : Object.values(rawEvents);
             htOurGoals = data.htOurGoals !== undefined ? data.htOurGoals : null;
             htOurPoints = data.htOurPoints !== undefined ? data.htOurPoints : null;
             htOppGoals = data.htOppGoals !== undefined ? data.htOppGoals : null;
