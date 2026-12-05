@@ -1916,7 +1916,11 @@
             <button class="period-btn" onclick="setPeriod(this, '2nd Half Ended')">End 2nd Half</button>
             <button class="period-btn" style="background:#f44336;" onclick="endGame()">End Game</button>
         </div>
-        <div id="periodStatus" style="margin-top:8px; font-size:13px; font-weight:bold; text-align:center; color:#555;">Not Started · 0 events</div>
+        <div id="periodStatus" style="margin-top:8px; font-size:13px; font-weight:bold; display:flex; align-items:center; justify-content:space-between; color:#555; gap:4px;">
+            <span id="periodStatusTeam1" style="flex:1; text-align:left;"></span>
+            <span id="periodStatusCenter" style="flex:2; text-align:center;">Not Started · 0 events</span>
+            <span id="periodStatusTeam2" style="flex:1; text-align:right;"></span>
+        </div>
     </div>
 
     <!-- Video Player Section (Post-Match Mode Only) -->
@@ -2058,7 +2062,7 @@
     <div class="teams-container" id="inMatchPlayerButtons">
         <div class="team-panel">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-                <h2 style="margin:0;">Our Players</h2>
+                <h2 id="ourTeamHeader" style="margin:0;">Our Players</h2>
                 <button onclick="openPlayerNamesModal('OUR')" style="font-size:11px; padding:4px 8px; border:1px solid #ccc; border-radius:5px; background:#f5f5f5; cursor:pointer; font-weight:bold;">Add Player Names</button>
             </div>
             <div id="ckGrid"></div>
@@ -2066,7 +2070,7 @@
 
         <div class="team-panel">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-                <h2 style="margin:0;">Opposition Players</h2>
+                <h2 id="oppTeamHeader" style="margin:0;">Opposition Players</h2>
                 <button onclick="openPlayerNamesModal('OPP')" style="font-size:11px; padding:4px 8px; border:1px solid #ccc; border-radius:5px; background:#f5f5f5; cursor:pointer; font-weight:bold;">Add Player Names</button>
             </div>
             <div id="oppGrid"></div>
@@ -2821,6 +2825,7 @@
             updatePremiumUI();
             updateModeUI();
             updateVideoVisibility();
+            updateTeamHeaders();
             checkViewerMode();
         }
 
@@ -3800,6 +3805,9 @@
                 possessionTeamEl.textContent = teamName;
                 possessionTeamEl.className = 'possession-team';
             }
+
+            updateTeamHeaders();
+            updatePeriodStatus();
 
             // Update Log Attack button visibility
             updateVideoVisibility();
@@ -6093,6 +6101,8 @@
             // Update UI labels
             document.querySelectorAll('.stat-label')[0].textContent = team1Name;
             document.querySelectorAll('.stat-label')[2].textContent = team2Name;
+            updateTeamHeaders();
+            updatePeriodStatus();
 
             // Update page title
             document.querySelector('h1').textContent = gameName;
@@ -6136,6 +6146,8 @@
             // Update team name labels
             document.querySelectorAll('.stat-label')[0].textContent = team1Name;
             document.querySelectorAll('.stat-label')[2].textContent = team2Name;
+            updateTeamHeaders();
+            updatePeriodStatus();
 
             updateGameName();
             closeNewGameModal();
@@ -6379,6 +6391,7 @@
             document.querySelectorAll('.stat-label')[0].textContent = team1Name;
             document.querySelectorAll('.stat-label')[2].textContent = team2Name;
             document.querySelector('h1').textContent = gameName;
+            updateTeamHeaders();
 
             document.getElementById('eventCount').textContent = events.length;
                 updatePeriodStatus();
@@ -7048,8 +7061,34 @@
         }
 
         function updatePeriodStatus() {
-            const el = document.getElementById('periodStatus');
-            if (el) el.textContent = `${currentPeriod} · ${events.length} event${events.length !== 1 ? 's' : ''}`;
+            const center = document.getElementById('periodStatusCenter');
+            const team1El = document.getElementById('periodStatusTeam1');
+            const team2El = document.getElementById('periodStatusTeam2');
+            if (!center) return;
+
+            center.textContent = `${currentPeriod} · ${events.length} event${events.length !== 1 ? 's' : ''}`;
+
+            const dot = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4CAF50;vertical-align:middle;"></span>';
+            if (team1El) {
+                const hasPossession = currentPossessionTeam === 'OUR';
+                team1El.innerHTML = `${hasPossession ? dot + ' ' : ''}<span style="color:#1565C0;font-size:12px;">${team1Name}</span>`;
+            }
+            if (team2El) {
+                const hasPossession = currentPossessionTeam === 'OPP';
+                team2El.innerHTML = `<span style="color:#c62828;font-size:12px;">${team2Name}</span>${hasPossession ? ' ' + dot : ''}`;
+            }
+        }
+
+        function updateTeamHeaders() {
+            const ourHeader = document.getElementById('ourTeamHeader');
+            const oppHeader = document.getElementById('oppTeamHeader');
+            const dot = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4CAF50;margin-right:6px;vertical-align:middle;"></span>';
+            if (ourHeader) {
+                ourHeader.innerHTML = `${currentPossessionTeam === 'OUR' ? dot : ''}${team1Name || 'Our Players'}`;
+            }
+            if (oppHeader) {
+                oppHeader.innerHTML = `${currentPossessionTeam === 'OPP' ? dot : ''}${team2Name || 'Opposition Players'}`;
+            }
         }
 
         function setPeriod(btn, period) {
@@ -8507,6 +8546,8 @@
                 document.getElementById('team2Name').value = t2;
             }
             updateGameName();
+            updateTeamHeaders();
+            updatePeriodStatus();
             updatePreloadLabels();
             renderPreloadTable(); // refresh team name dropdowns
         }
@@ -8950,6 +8991,7 @@
             const statLabels = document.querySelectorAll('.stat-label');
             if (statLabels[0]) statLabels[0].textContent = team1Name;
             if (statLabels[2]) statLabels[2].textContent = team2Name;
+            updateTeamHeaders();
         }
 
         function setSyncStatus(state, text) {
