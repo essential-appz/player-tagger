@@ -1779,6 +1779,7 @@
         }
 
         body.viewer-mode .viewer-banner { display: flex; }
+        #viewerStatsPanel { display: none; }
         body.viewer-mode #viewerStatsPanel { display: block; }
 
         .sync-status {
@@ -1909,7 +1910,7 @@
     <input type="file" id="csvImport" accept=".csv" style="display: none;" onchange="importCSV(event)">
 
     <!-- Live stats tables — viewer mode only -->
-    <div id="viewerStatsPanel" style="display:none; padding:10px 12px;">
+    <div id="viewerStatsPanel" style="padding:10px 12px;">
         <div id="viewerStatsContent"></div>
     </div>
 
