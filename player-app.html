@@ -3884,6 +3884,10 @@
                 currentPossessionTeam = 'OUR';
             } else if (eventDescriptors.includes('Opp KO Won')) {
                 currentPossessionTeam = 'OPP';
+            } else if (eventDescriptors.includes('Own KO Lost')) {
+                currentPossessionTeam = 'OPP';
+            } else if (eventDescriptors.includes('Opp KO Lost')) {
+                currentPossessionTeam = 'OUR';
             } else if (eventDescriptors.includes('T/O Lost')) {
                 // Turnover lost means opposition gains possession
                 currentPossessionTeam = eventType === 'OUR' ? 'OPP' : 'OUR';
