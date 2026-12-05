@@ -3888,8 +3888,9 @@
                 currentPossessionTeam = 'OPP';
             } else if (eventDescriptors.includes('Opp KO Lost')) {
                 currentPossessionTeam = 'OUR';
+            } else if (eventDescriptors.includes('T/O Won')) {
+                currentPossessionTeam = eventType === 'OUR' ? 'OUR' : 'OPP';
             } else if (eventDescriptors.includes('T/O Lost')) {
-                // Turnover lost means opposition gains possession
                 currentPossessionTeam = eventType === 'OUR' ? 'OPP' : 'OUR';
             } else if (eventDescriptors.includes('For 45')) {
                 // For 45 — possession stays with the team that earned it (no change)
