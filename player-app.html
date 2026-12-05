@@ -4413,6 +4413,7 @@
             html += '<tr><td>Attacks</td><td>' + prod1st.ourAttacks + '</td><td>' + prod1st.oppAttacks + '</td></tr>';
             html += '<tr><td>Shots</td><td>' + prod1st.ourShots + '</td><td>' + prod1st.oppShots + '</td></tr>';
             html += '<tr><td>Scores</td><td>' + prod1st.ourScores + '</td><td>' + prod1st.oppScores + '</td></tr>';
+            html += '<tr><td>Productivity</td><td>' + prod1st.ourProductivity + '</td><td>' + prod1st.oppProductivity + '</td></tr>';
             html += '</table></div>';
             html += '<div class="report-half-panel"><table class="report-table">';
             html += '<tr><th>2nd Half</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
@@ -4420,6 +4421,7 @@
             html += '<tr><td>Attacks</td><td>' + prod2nd.ourAttacks + '</td><td>' + prod2nd.oppAttacks + '</td></tr>';
             html += '<tr><td>Shots</td><td>' + prod2nd.ourShots + '</td><td>' + prod2nd.oppShots + '</td></tr>';
             html += '<tr><td>Scores</td><td>' + prod2nd.ourScores + '</td><td>' + prod2nd.oppScores + '</td></tr>';
+            html += '<tr><td>Productivity</td><td>' + prod2nd.ourProductivity + '</td><td>' + prod2nd.oppProductivity + '</td></tr>';
             html += '</table></div>';
             html += '</div>';
             html += '<div class="report-total-panel"><table class="report-table">';
@@ -4428,6 +4430,7 @@
             html += '<tr><td>Attacks</td><td>' + prodTotal.ourAttacks + '</td><td>' + prodTotal.oppAttacks + '</td></tr>';
             html += '<tr><td>Shots</td><td>' + prodTotal.ourShots + '</td><td>' + prodTotal.oppShots + '</td></tr>';
             html += '<tr><td>Scores</td><td>' + prodTotal.ourScores + '</td><td>' + prodTotal.oppScores + '</td></tr>';
+            html += '<tr><td>Productivity</td><td>' + prodTotal.ourProductivity + '</td><td>' + prodTotal.oppProductivity + '</td></tr>';
             html += '</table></div>';
             html += '</div>';
 
@@ -5584,6 +5587,7 @@
             html += '<tr><td>Attacks</td><td>' + prod1st.ourAttacks + '</td><td>' + prod1st.oppAttacks + '</td></tr>';
             html += '<tr><td>Shots</td><td>' + prod1st.ourShots + '</td><td>' + prod1st.oppShots + '</td></tr>';
             html += '<tr><td>Scores</td><td>' + prod1st.ourScores + '</td><td>' + prod1st.oppScores + '</td></tr>';
+            html += '<tr><td>Productivity</td><td>' + prod1st.ourProductivity + '</td><td>' + prod1st.oppProductivity + '</td></tr>';
             html += '</table></div>';
             html += '<div class="report-half-panel"><table class="report-table">';
             html += '<tr><th>2nd Half</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
@@ -5591,6 +5595,7 @@
             html += '<tr><td>Attacks</td><td>' + prod2nd.ourAttacks + '</td><td>' + prod2nd.oppAttacks + '</td></tr>';
             html += '<tr><td>Shots</td><td>' + prod2nd.ourShots + '</td><td>' + prod2nd.oppShots + '</td></tr>';
             html += '<tr><td>Scores</td><td>' + prod2nd.ourScores + '</td><td>' + prod2nd.oppScores + '</td></tr>';
+            html += '<tr><td>Productivity</td><td>' + prod2nd.ourProductivity + '</td><td>' + prod2nd.oppProductivity + '</td></tr>';
             html += '</table></div>';
             html += '</div>';
             html += '<div class="report-total-panel"><table class="report-table">';
@@ -5599,6 +5604,7 @@
             html += '<tr><td>Attacks</td><td>' + prodTotal.ourAttacks + '</td><td>' + prodTotal.oppAttacks + '</td></tr>';
             html += '<tr><td>Shots</td><td>' + prodTotal.ourShots + '</td><td>' + prodTotal.oppShots + '</td></tr>';
             html += '<tr><td>Scores</td><td>' + prodTotal.ourScores + '</td><td>' + prodTotal.oppScores + '</td></tr>';
+            html += '<tr><td>Productivity</td><td>' + prodTotal.ourProductivity + '</td><td>' + prodTotal.oppProductivity + '</td></tr>';
             html += '</table></div>';
             html += '</div>';
 
@@ -6027,15 +6033,30 @@
             if (cur) sequences.push(cur);
 
             const descsOf = e => e.descriptors.split(', ').map(d => d.trim());
+            const scoreValue = e => {
+                const d = descsOf(e);
+                return (d.includes('Goal') ? 3 : 0) + (d.includes('2 Pointer') ? 2 : 0) +
+                       ((d.includes('Point from Play') || d.includes('Point from Free')) ? 1 : 0);
+            };
+
+            const ourPossessions = sequences.filter(s => s.team === 'OUR').length;
+            const oppPossessions = sequences.filter(s => s.team === 'OPP').length;
+            const ourPoints = filteredEvents.filter(e => e.type === 'OUR').reduce((sum, e) => sum + scoreValue(e), 0);
+            const oppPoints = filteredEvents.filter(e => e.type === 'OPP').reduce((sum, e) => sum + scoreValue(e), 0);
+
+            const fmt = (pts, poss) => poss > 0 ? (pts / poss).toFixed(2) : '-';
+
             return {
-                ourPossessions: sequences.filter(s => s.team === 'OUR').length,
-                oppPossessions: sequences.filter(s => s.team === 'OPP').length,
+                ourPossessions,
+                oppPossessions,
                 ourAttacks: filteredEvents.filter(e => e.type === 'OUR' && descsOf(e).includes('Attack')).length,
                 oppAttacks: filteredEvents.filter(e => e.type === 'OPP' && descsOf(e).includes('Attack')).length,
                 ourShots: filteredEvents.filter(e => e.type === 'OUR' && shotDescriptors.some(s => descsOf(e).includes(s))).length,
                 oppShots: filteredEvents.filter(e => e.type === 'OPP' && shotDescriptors.some(s => descsOf(e).includes(s))).length,
                 ourScores: filteredEvents.filter(e => e.type === 'OUR' && scoreDescriptors.some(s => descsOf(e).includes(s))).length,
                 oppScores: filteredEvents.filter(e => e.type === 'OPP' && scoreDescriptors.some(s => descsOf(e).includes(s))).length,
+                ourProductivity: fmt(ourPoints, ourPossessions),
+                oppProductivity: fmt(oppPoints, oppPossessions),
             };
         }
 
