@@ -9037,10 +9037,7 @@
         }
 
         function pushToFirebase() {
-            if (!shareActive || !sessionCode || !firebaseDb) {
-                console.log('[LiveShare] pushToFirebase skipped — shareActive:', shareActive, 'sessionCode:', sessionCode, 'firebaseDb:', !!firebaseDb);
-                return;
-            }
+            if (!shareActive || !sessionCode || !firebaseDb) return;
             const data = {
                 gameName: gameName,
                 team1Name: team1Name,
@@ -9058,11 +9055,7 @@
                 timerPushedAt: Date.now(),
                 lastUpdated: Date.now()
             };
-            console.log('[LiveShare] Pushing to Firebase, events:', events.length);
-            const shareBtn = document.getElementById('shareBtn');
-            if (shareBtn) { shareBtn.textContent = '📡 Syncing...'; setTimeout(() => { shareBtn.textContent = '📡 Share'; }, 1500); }
             firebaseDb.ref('sessions/' + sessionCode).set(data)
-                .then(() => console.log('[LiveShare] Push OK'))
                 .catch((e) => console.error('[LiveShare] Push failed:', e));
         }
 
