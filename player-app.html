@@ -8819,8 +8819,7 @@
         // ============================================
 
         window.addEventListener('online', () => {
-            console.log('[PWA] Back online');
-            // Optional: Show "Back online" toast
+            pushToFirebase();
         });
 
         window.addEventListener('offline', () => {
