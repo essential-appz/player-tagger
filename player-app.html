@@ -6403,6 +6403,7 @@
             saveToStorage();
             updateMatrix();
             updateRecentEvents();
+            recalculatePossession();
 
             closeNewGameModal();
             alert('Game loaded successfully! (' + events.length + ' events)');
@@ -6963,6 +6964,14 @@
             });
         }
 
+        function recalculatePossession() {
+            currentPossessionTeam = null;
+            events.forEach(event => {
+                const descs = event.descriptors ? event.descriptors.split(', ') : [];
+                updatePossessionFromEvent(descs, event.type);
+            });
+        }
+
         function loadEvents() {
             try {
                 const saved = localStorage.getItem('categoryEvents');
@@ -6971,9 +6980,10 @@
                     normalizeEventDescriptors(events);
                     if (events.length > 0) {
                         document.getElementById('eventCount').textContent = events.length;
-                updatePeriodStatus();
+                        updatePeriodStatus();
                         updateMatrix();
                         updateRecentEvents();
+                        recalculatePossession();
                     }
                 }
             } catch (e) {
