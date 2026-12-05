@@ -3887,10 +3887,11 @@
             } else if (eventDescriptors.includes('T/O Lost')) {
                 // Turnover lost means opposition gains possession
                 currentPossessionTeam = eventType === 'OUR' ? 'OPP' : 'OUR';
+            } else if (eventDescriptors.includes('For 45')) {
+                // For 45 — possession stays with the team that earned it (no change)
             } else if (eventDescriptors.includes('Goal') || eventDescriptors.includes('Point from Play') ||
                        eventDescriptors.includes('Point from Free') || eventDescriptors.includes('2 Pointer') ||
-                       eventDescriptors.includes('Wide') || eventDescriptors.includes('For 45') ||
-                       eventDescriptors.includes('Save/Short')) {
+                       eventDescriptors.includes('Wide') || eventDescriptors.includes('Save/Short')) {
                 // Shot events switch possession to the other team
                 currentPossessionTeam = eventType === 'OUR' ? 'OPP' : 'OUR';
             }
