@@ -7074,11 +7074,11 @@
             const inPossessionLabel = document.getElementById('inPossessionLabel');
             if (inPossessionLabel) {
                 if (currentPossessionTeam === 'OUR') {
-                    inPossessionLabel.textContent = `In-possession: ${team1Name}`;
+                    inPossessionLabel.innerHTML = `In-possession: <strong style="color:#1565C0;">${team1Name}</strong>`;
                 } else if (currentPossessionTeam === 'OPP') {
-                    inPossessionLabel.textContent = `In-possession: ${team2Name}`;
+                    inPossessionLabel.innerHTML = `In-possession: <strong style="color:#c62828;">${team2Name}</strong>`;
                 } else {
-                    inPossessionLabel.textContent = '';
+                    inPossessionLabel.innerHTML = '';
                 }
             }
         }
