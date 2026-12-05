@@ -5110,6 +5110,7 @@
                 }
 
                 events.push(kickoutEvent);
+                updatePossessionFromEvent([pendingKickoutDescriptor], teamType || 'OUR');
             } else if (pendingTurnoverEvent) {
                 // Handle turnover event
                 if (!pendingTurnoverEvent.isTeamEvent) {
@@ -5143,6 +5144,7 @@
                     turnoverEvent.videoTime = videoTime;
                 }
                 events.push(turnoverEvent);
+                updatePossessionFromEvent([pendingTurnoverEvent.descriptor], pendingTurnoverEvent.type);
 
                 if (!pendingTurnoverEvent.isTeamEvent) {
                     // Reset selection after player T/O Lost
@@ -5203,6 +5205,7 @@
                         scoreEvent.videoTime = videoTime;
                     }
                     events.push(scoreEvent);
+                    updatePossessionFromEvent([pendingShotEvent.scoreDescriptor], pendingShotEvent.type);
 
                     // Save/Short means the shooting team loses possession - auto-add T/O Lost
                     if (pendingShotEvent.scoreDescriptor === 'Save/Short') {
