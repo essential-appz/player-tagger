@@ -7074,9 +7074,9 @@
             const inPossessionLabel = document.getElementById('inPossessionLabel');
             if (inPossessionLabel) {
                 if (currentPossessionTeam === 'OUR') {
-                    inPossessionLabel.innerHTML = `In-possession: <strong style="color:#1565C0;">${team1Name}</strong>`;
+                    inPossessionLabel.innerHTML = `<strong>Possession: <span style="color:#1565C0;">${team1Name}</span></strong>`;
                 } else if (currentPossessionTeam === 'OPP') {
-                    inPossessionLabel.innerHTML = `In-possession: <strong style="color:#c62828;">${team2Name}</strong>`;
+                    inPossessionLabel.innerHTML = `<strong>Possession: <span style="color:#c62828;">${team2Name}</span></strong>`;
                 } else {
                     inPossessionLabel.innerHTML = '';
                 }
