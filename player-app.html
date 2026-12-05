@@ -3855,7 +3855,9 @@
                 return;
             }
 
-            const gameTime = formatTime(timerSeconds);
+            const mins = Math.floor(timerSeconds / 60);
+            const secs = timerSeconds % 60;
+            const gameTime = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
             const videoTime = gameMode === 'post-match' ? document.getElementById('matchVideo').currentTime : undefined;
 
             const attackEvent = {
