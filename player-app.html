@@ -3891,8 +3891,8 @@
                        eventDescriptors.includes('Point from Free') || eventDescriptors.includes('2 Pointer') ||
                        eventDescriptors.includes('Wide') || eventDescriptors.includes('For 45') ||
                        eventDescriptors.includes('Save/Short')) {
-                // Shots end possession
-                currentPossessionTeam = null;
+                // Shot events switch possession to the other team
+                currentPossessionTeam = eventType === 'OUR' ? 'OPP' : 'OUR';
             }
 
             updatePossessionDisplay();
