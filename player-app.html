@@ -2054,6 +2054,7 @@
         <span style="font-size:12px; font-weight:bold; color:#555;">Direction of Play</span>
         <button id="formationLayoutBtn" onclick="cycleFormationLayout()" style="font-size:12px; padding:5px 14px; border:1px solid #ccc; border-radius:6px; background:#f5f5f5; font-weight:bold; cursor:pointer;">↕ Default</button>
         <button id="swapPanelsBtn" onclick="swapPanels()" style="display:none; font-size:12px; padding:5px 14px; border:1px solid #ccc; border-radius:6px; background:#f5f5f5; font-weight:bold; cursor:pointer;">⇄ Swap</button>
+        <span id="inPossessionLabel" style="font-size:12px; color:#888; margin-left:4px;"></span>
     </div>
     <div class="teams-container" id="inMatchPlayerButtons">
         <div class="team-panel">
@@ -7069,6 +7070,16 @@
             }
             if (oppHeader) {
                 oppHeader.innerHTML = `${currentPossessionTeam === 'OPP' ? dot : ''}${team2Name || 'Opposition Players'}`;
+            }
+            const inPossessionLabel = document.getElementById('inPossessionLabel');
+            if (inPossessionLabel) {
+                if (currentPossessionTeam === 'OUR') {
+                    inPossessionLabel.textContent = `In-possession: ${team1Name}`;
+                } else if (currentPossessionTeam === 'OPP') {
+                    inPossessionLabel.textContent = `In-possession: ${team2Name}`;
+                } else {
+                    inPossessionLabel.textContent = '';
+                }
             }
         }
 
