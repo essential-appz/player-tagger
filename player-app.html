@@ -5290,6 +5290,8 @@
                 }
             } else if (pendingShotEvent) {
                 // Handle shot event (player event with location)
+                const shotInsertIdx = events.length; // index to splice attack before if needed
+
                 // Save Touch event first
                 const touchEvent = {
                     timestamp: new Date().toISOString(),
@@ -5335,6 +5337,30 @@
                     }
                     events.push(scoreEvent);
                     updatePossessionFromEvent([pendingShotEvent.scoreDescriptor], pendingShotEvent.type);
+
+                    // Prompt to add missing Attack event for score/wide outcomes
+                    const attackTriggers = ['Goal', 'Point from Play', 'Point from Free', '2 Pointer', 'Wide'];
+                    if (attackTriggers.includes(pendingShotEvent.scoreDescriptor)) {
+                        const possChangers = ['Own KO Won','Opp KO Lost','Opp T/O Lost','Our Throw-in',
+                                              'Opp KO Won','Own KO Lost','Our T/O Lost','Opp Throw-in'];
+                        let attackFound = false;
+                        for (let i = shotInsertIdx - 1; i >= 0; i--) {
+                            const e = events[i];
+                            const d = e.descriptors.split(', ').map(s => s.trim());
+                            if (d.includes('Attack') && e.type === pendingShotEvent.type) { attackFound = true; break; }
+                            if (possChangers.some(p => d.includes(p))) break;
+                        }
+                        if (!attackFound && confirm('No attack recorded before this ' + pendingShotEvent.scoreDescriptor + '. Add an Attack event?')) {
+                            events.splice(shotInsertIdx, 0, {
+                                timestamp: new Date().toISOString(),
+                                time: gameTime,
+                                period: currentPeriod,
+                                type: pendingShotEvent.type,
+                                category: 'Team Event',
+                                descriptors: 'Attack'
+                            });
+                        }
+                    }
 
                     // Save/Short means the shooting team loses possession - auto-add T/O Lost
                     if (pendingShotEvent.scoreDescriptor === 'Save/Short') {
