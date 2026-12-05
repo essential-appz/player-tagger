@@ -3888,10 +3888,10 @@
                 currentPossessionTeam = 'OPP';
             } else if (eventDescriptors.includes('Opp KO Lost')) {
                 currentPossessionTeam = 'OUR';
-            } else if (eventDescriptors.includes('T/O Won')) {
-                currentPossessionTeam = eventType === 'OUR' ? 'OUR' : 'OPP';
-            } else if (eventDescriptors.includes('T/O Lost')) {
-                currentPossessionTeam = eventType === 'OUR' ? 'OPP' : 'OUR';
+            } else if (eventDescriptors.includes('Our T/O Lost')) {
+                currentPossessionTeam = 'OPP';
+            } else if (eventDescriptors.includes('Opp T/O Lost')) {
+                currentPossessionTeam = 'OUR';
             } else if (eventDescriptors.includes('For 45')) {
                 // For 45 — possession stays with the team that earned it (no change)
             } else if (eventDescriptors.includes('Goal') || eventDescriptors.includes('Point from Play') ||
