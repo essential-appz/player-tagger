@@ -8883,7 +8883,7 @@
                     shareActive = true;
                     initFirebase();
                     if (syncIntervalId) clearInterval(syncIntervalId);
-                    syncIntervalId = setInterval(pushToFirebase, 5 * 60 * 1000);
+                    syncIntervalId = setInterval(pushToFirebase, 60 * 1000);
                     console.log('[LiveShare] Resumed sharing session:', sessionCode);
                 }
             }
@@ -8994,7 +8994,7 @@
             pushToFirebase();
 
             if (syncIntervalId) clearInterval(syncIntervalId);
-            syncIntervalId = setInterval(pushToFirebase, 5 * 60 * 1000);
+            syncIntervalId = setInterval(pushToFirebase, 60 * 1000);
 
             document.getElementById('shareCodeDisplay').textContent = sessionCode;
             const url = window.location.origin + window.location.pathname + '?watch=' + sessionCode;
