@@ -1779,6 +1779,7 @@
         }
 
         body.viewer-mode .viewer-banner { display: flex; }
+        body.viewer-mode #viewerStatsPanel { display: block; }
 
         .sync-status {
             display: flex;
@@ -1906,6 +1907,11 @@
     </div>
 
     <input type="file" id="csvImport" accept=".csv" style="display: none;" onchange="importCSV(event)">
+
+    <!-- Live stats tables — viewer mode only -->
+    <div id="viewerStatsPanel" style="display:none; padding:10px 12px;">
+        <div id="viewerStatsContent"></div>
+    </div>
 
     <div class="section tagger-only">
         <h2>Game Period</h2>
@@ -4375,6 +4381,91 @@
 
         function closeReportsModal() {
             document.getElementById('reportsModal').classList.remove('active');
+        }
+
+        function generateViewerStats() {
+            const el = document.getElementById('viewerStatsContent');
+            if (!el) return;
+
+            const kickout1st = getKickoutStats('1st');
+            const kickout2nd = getKickoutStats('2nd');
+            const kickoutTotal = getKickoutStats();
+            const to1st = getTurnoverStats('1st');
+            const to2nd = getTurnoverStats('2nd');
+            const toTotal = getTurnoverStats();
+            const shot1st = getShotConversion('1st');
+            const shot2nd = getShotConversion('2nd');
+            const shotTotal = getShotConversion();
+
+            let html = '';
+
+            // Kickouts
+            html += '<div class="report-section">';
+            html += '<h3>Kickouts</h3>';
+            html += '<div class="report-halves">';
+            html += '<div class="report-half-panel"><table class="report-table">';
+            html += '<tr><th>1st Half</th><th>Own KO</th><th>Opp KO</th></tr>';
+            html += '<tr><td>' + team1Name + '</td><td>' + kickout1st.ourWon + '/' + kickout1st.ourTotal + ' (' + kickout1st.ourPercent + '%)</td><td>' + kickout1st.oppLost + '/' + kickout1st.oppTotal + ' (' + kickout1st.theirPercent + '%)</td></tr>';
+            html += '<tr><td>' + team2Name + '</td><td>' + kickout1st.oppWon + '/' + kickout1st.oppTotal + ' (' + kickout1st.oppPercent + '%)</td><td>' + kickout1st.ourLost + '/' + kickout1st.ourTotal + ' (' + kickout1st.ourTheirPercent + '%)</td></tr>';
+            html += '</table></div>';
+            html += '<div class="report-half-panel"><table class="report-table">';
+            html += '<tr><th>2nd Half</th><th>Own KO</th><th>Opp KO</th></tr>';
+            html += '<tr><td>' + team1Name + '</td><td>' + kickout2nd.ourWon + '/' + kickout2nd.ourTotal + ' (' + kickout2nd.ourPercent + '%)</td><td>' + kickout2nd.oppLost + '/' + kickout2nd.oppTotal + ' (' + kickout2nd.theirPercent + '%)</td></tr>';
+            html += '<tr><td>' + team2Name + '</td><td>' + kickout2nd.oppWon + '/' + kickout2nd.oppTotal + ' (' + kickout2nd.oppPercent + '%)</td><td>' + kickout2nd.ourLost + '/' + kickout2nd.ourTotal + ' (' + kickout2nd.ourTheirPercent + '%)</td></tr>';
+            html += '</table></div>';
+            html += '</div>';
+            html += '<div class="report-total-panel"><table class="report-table">';
+            html += '<tr><th>Total</th><th>Own KO</th><th>Opp KO</th></tr>';
+            html += '<tr><td>' + team1Name + '</td><td>' + kickoutTotal.ourWon + '/' + kickoutTotal.ourTotal + ' (' + kickoutTotal.ourPercent + '%)</td><td>' + kickoutTotal.oppLost + '/' + kickoutTotal.oppTotal + ' (' + kickoutTotal.theirPercent + '%)</td></tr>';
+            html += '<tr><td>' + team2Name + '</td><td>' + kickoutTotal.oppWon + '/' + kickoutTotal.oppTotal + ' (' + kickoutTotal.oppPercent + '%)</td><td>' + kickoutTotal.ourLost + '/' + kickoutTotal.ourTotal + ' (' + kickoutTotal.ourTheirPercent + '%)</td></tr>';
+            html += '</table></div>';
+            html += '</div>';
+
+            // Turnovers
+            html += '<div class="report-section">';
+            html += '<h3>Turnovers</h3>';
+            html += '<div class="report-halves">';
+            html += '<div class="report-half-panel"><table class="report-table">';
+            html += '<tr><th>1st Half</th><th>T/O Won</th><th>T/O Lost</th></tr>';
+            html += '<tr><td>' + team1Name + '</td><td>' + to1st.ourWon + '</td><td>' + to1st.ourLost + '</td></tr>';
+            html += '<tr><td>' + team2Name + '</td><td>' + to1st.oppWon + '</td><td>' + to1st.oppLost + '</td></tr>';
+            html += '</table></div>';
+            html += '<div class="report-half-panel"><table class="report-table">';
+            html += '<tr><th>2nd Half</th><th>T/O Won</th><th>T/O Lost</th></tr>';
+            html += '<tr><td>' + team1Name + '</td><td>' + to2nd.ourWon + '</td><td>' + to2nd.ourLost + '</td></tr>';
+            html += '<tr><td>' + team2Name + '</td><td>' + to2nd.oppWon + '</td><td>' + to2nd.oppLost + '</td></tr>';
+            html += '</table></div>';
+            html += '</div>';
+            html += '<div class="report-total-panel"><table class="report-table">';
+            html += '<tr><th>Total</th><th>T/O Won</th><th>T/O Lost</th></tr>';
+            html += '<tr><td>' + team1Name + '</td><td>' + toTotal.ourWon + '</td><td>' + toTotal.ourLost + '</td></tr>';
+            html += '<tr><td>' + team2Name + '</td><td>' + toTotal.oppWon + '</td><td>' + toTotal.oppLost + '</td></tr>';
+            html += '</table></div>';
+            html += '</div>';
+
+            // Shot Conversion
+            html += '<div class="report-section">';
+            html += '<h3>Shot Conversion</h3>';
+            html += '<div class="report-halves">';
+            html += '<div class="report-half-panel"><table class="report-table">';
+            html += '<tr><th>1st Half</th><th>Shots</th><th>Play</th><th>Free</th><th>Wide</th><th>Short</th><th>45</th><th>%</th></tr>';
+            html += '<tr><td>' + team1Name + '</td><td>' + shot1st.ourShots + '</td><td>' + shot1st.ourScoresPlay + '</td><td>' + shot1st.ourScoresFree + '</td><td>' + shot1st.ourWides + '</td><td>' + shot1st.ourSaveShot + '</td><td>' + shot1st.ourFortyFives + '</td><td>' + shot1st.ourConversion + '%</td></tr>';
+            html += '<tr><td>' + team2Name + '</td><td>' + shot1st.oppShots + '</td><td>' + shot1st.oppScoresPlay + '</td><td>' + shot1st.oppScoresFree + '</td><td>' + shot1st.oppWides + '</td><td>' + shot1st.oppSaveShot + '</td><td>' + shot1st.oppFortyFives + '</td><td>' + shot1st.oppConversion + '%</td></tr>';
+            html += '</table></div>';
+            html += '<div class="report-half-panel"><table class="report-table">';
+            html += '<tr><th>2nd Half</th><th>Shots</th><th>Play</th><th>Free</th><th>Wide</th><th>Short</th><th>45</th><th>%</th></tr>';
+            html += '<tr><td>' + team1Name + '</td><td>' + shot2nd.ourShots + '</td><td>' + shot2nd.ourScoresPlay + '</td><td>' + shot2nd.ourScoresFree + '</td><td>' + shot2nd.ourWides + '</td><td>' + shot2nd.ourSaveShot + '</td><td>' + shot2nd.ourFortyFives + '</td><td>' + shot2nd.ourConversion + '%</td></tr>';
+            html += '<tr><td>' + team2Name + '</td><td>' + shot2nd.oppShots + '</td><td>' + shot2nd.oppScoresPlay + '</td><td>' + shot2nd.oppScoresFree + '</td><td>' + shot2nd.oppWides + '</td><td>' + shot2nd.oppSaveShot + '</td><td>' + shot2nd.oppFortyFives + '</td><td>' + shot2nd.oppConversion + '%</td></tr>';
+            html += '</table></div>';
+            html += '</div>';
+            html += '<div class="report-total-panel"><table class="report-table">';
+            html += '<tr><th>Total</th><th>Shots</th><th>Play</th><th>Free</th><th>Wide</th><th>Short</th><th>45</th><th>%</th></tr>';
+            html += '<tr><td>' + team1Name + '</td><td>' + shotTotal.ourShots + '</td><td>' + shotTotal.ourScoresPlay + '</td><td>' + shotTotal.ourScoresFree + '</td><td>' + shotTotal.ourWides + '</td><td>' + shotTotal.ourSaveShot + '</td><td>' + shotTotal.ourFortyFives + '</td><td>' + shotTotal.ourConversion + '%</td></tr>';
+            html += '<tr><td>' + team2Name + '</td><td>' + shotTotal.oppShots + '</td><td>' + shotTotal.oppScoresPlay + '</td><td>' + shotTotal.oppScoresFree + '</td><td>' + shotTotal.oppWides + '</td><td>' + shotTotal.oppSaveShot + '</td><td>' + shotTotal.oppFortyFives + '</td><td>' + shotTotal.oppConversion + '%</td></tr>';
+            html += '</table></div>';
+            html += '</div>';
+
+            el.innerHTML = html;
         }
 
         function openKOMapModal() {
@@ -9010,6 +9101,7 @@
             if (statLabels[0]) statLabels[0].textContent = team1Name;
             if (statLabels[2]) statLabels[2].textContent = team2Name;
             updateTeamHeaders();
+            generateViewerStats();
         }
 
         function setSyncStatus(state, text) {
