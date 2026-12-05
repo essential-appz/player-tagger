@@ -2055,6 +2055,7 @@
         <button id="formationLayoutBtn" onclick="cycleFormationLayout()" style="font-size:12px; padding:5px 14px; border:1px solid #ccc; border-radius:6px; background:#f5f5f5; font-weight:bold; cursor:pointer;">↕ Default</button>
         <button id="swapPanelsBtn" onclick="swapPanels()" style="display:none; font-size:12px; padding:5px 14px; border:1px solid #ccc; border-radius:6px; background:#f5f5f5; font-weight:bold; cursor:pointer;">⇄ Swap</button>
         <span id="inPossessionLabel" style="font-size:12px; color:#888; margin-left:4px;"></span>
+        <button id="logAttackBtn" onclick="logAttack()" style="display:none; font-size:11px; padding:4px 10px; border:none; border-radius:5px; background:#FF9800; color:white; font-weight:bold; cursor:pointer;">⚡ Attack</button>
     </div>
     <div class="teams-container" id="inMatchPlayerButtons">
         <div class="team-panel">
@@ -7091,6 +7092,7 @@
                 oppHeader.innerHTML = `${currentPossessionTeam === 'OPP' ? dot : ''}${team2Name || 'Opposition Players'}`;
             }
             const inPossessionLabel = document.getElementById('inPossessionLabel');
+            const logAttackBtn = document.getElementById('logAttackBtn');
             if (inPossessionLabel) {
                 if (currentPossessionTeam === 'OUR') {
                     inPossessionLabel.innerHTML = `<strong>Possession: <span style="color:#1565C0;">${team1Name}</span></strong>`;
@@ -7099,6 +7101,9 @@
                 } else {
                     inPossessionLabel.innerHTML = '';
                 }
+            }
+            if (logAttackBtn) {
+                logAttackBtn.style.display = currentPossessionTeam ? 'inline-block' : 'none';
             }
         }
 
