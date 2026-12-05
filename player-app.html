@@ -4388,6 +4388,9 @@
             const el = document.getElementById('viewerStatsContent');
             if (!el) return;
 
+            const prod1st = getProductivityStats('1st');
+            const prod2nd = getProductivityStats('2nd');
+            const prodTotal = getProductivityStats();
             const kickout1st = getKickoutStats('1st');
             const kickout2nd = getKickoutStats('2nd');
             const kickoutTotal = getKickoutStats();
@@ -4399,6 +4402,34 @@
             const shotTotal = getShotConversion();
 
             let html = '';
+
+            // Productivity
+            html += '<div class="report-section">';
+            html += '<h3>Productivity</h3>';
+            html += '<div class="report-halves">';
+            html += '<div class="report-half-panel"><table class="report-table">';
+            html += '<tr><th>1st Half</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
+            html += '<tr><td>Possessions</td><td>' + prod1st.ourPossessions + '</td><td>' + prod1st.oppPossessions + '</td></tr>';
+            html += '<tr><td>Attacks</td><td>' + prod1st.ourAttacks + '</td><td>' + prod1st.oppAttacks + '</td></tr>';
+            html += '<tr><td>Shots</td><td>' + prod1st.ourShots + '</td><td>' + prod1st.oppShots + '</td></tr>';
+            html += '<tr><td>Scores</td><td>' + prod1st.ourScores + '</td><td>' + prod1st.oppScores + '</td></tr>';
+            html += '</table></div>';
+            html += '<div class="report-half-panel"><table class="report-table">';
+            html += '<tr><th>2nd Half</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
+            html += '<tr><td>Possessions</td><td>' + prod2nd.ourPossessions + '</td><td>' + prod2nd.oppPossessions + '</td></tr>';
+            html += '<tr><td>Attacks</td><td>' + prod2nd.ourAttacks + '</td><td>' + prod2nd.oppAttacks + '</td></tr>';
+            html += '<tr><td>Shots</td><td>' + prod2nd.ourShots + '</td><td>' + prod2nd.oppShots + '</td></tr>';
+            html += '<tr><td>Scores</td><td>' + prod2nd.ourScores + '</td><td>' + prod2nd.oppScores + '</td></tr>';
+            html += '</table></div>';
+            html += '</div>';
+            html += '<div class="report-total-panel"><table class="report-table">';
+            html += '<tr><th>Total</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
+            html += '<tr><td>Possessions</td><td>' + prodTotal.ourPossessions + '</td><td>' + prodTotal.oppPossessions + '</td></tr>';
+            html += '<tr><td>Attacks</td><td>' + prodTotal.ourAttacks + '</td><td>' + prodTotal.oppAttacks + '</td></tr>';
+            html += '<tr><td>Shots</td><td>' + prodTotal.ourShots + '</td><td>' + prodTotal.oppShots + '</td></tr>';
+            html += '<tr><td>Scores</td><td>' + prodTotal.ourScores + '</td><td>' + prodTotal.oppScores + '</td></tr>';
+            html += '</table></div>';
+            html += '</div>';
 
             // Kickouts
             html += '<div class="report-section">';
@@ -5540,6 +5571,37 @@
             const reportsContent = document.getElementById('reportsContent');
             let html = '';
 
+            // Productivity
+            const prod1st = getProductivityStats('1st');
+            const prod2nd = getProductivityStats('2nd');
+            const prodTotal = getProductivityStats();
+            html += '<div class="report-section">';
+            html += '<h3>Productivity</h3>';
+            html += '<div class="report-halves">';
+            html += '<div class="report-half-panel"><table class="report-table">';
+            html += '<tr><th>1st Half</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
+            html += '<tr><td>Possessions</td><td>' + prod1st.ourPossessions + '</td><td>' + prod1st.oppPossessions + '</td></tr>';
+            html += '<tr><td>Attacks</td><td>' + prod1st.ourAttacks + '</td><td>' + prod1st.oppAttacks + '</td></tr>';
+            html += '<tr><td>Shots</td><td>' + prod1st.ourShots + '</td><td>' + prod1st.oppShots + '</td></tr>';
+            html += '<tr><td>Scores</td><td>' + prod1st.ourScores + '</td><td>' + prod1st.oppScores + '</td></tr>';
+            html += '</table></div>';
+            html += '<div class="report-half-panel"><table class="report-table">';
+            html += '<tr><th>2nd Half</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
+            html += '<tr><td>Possessions</td><td>' + prod2nd.ourPossessions + '</td><td>' + prod2nd.oppPossessions + '</td></tr>';
+            html += '<tr><td>Attacks</td><td>' + prod2nd.ourAttacks + '</td><td>' + prod2nd.oppAttacks + '</td></tr>';
+            html += '<tr><td>Shots</td><td>' + prod2nd.ourShots + '</td><td>' + prod2nd.oppShots + '</td></tr>';
+            html += '<tr><td>Scores</td><td>' + prod2nd.ourScores + '</td><td>' + prod2nd.oppScores + '</td></tr>';
+            html += '</table></div>';
+            html += '</div>';
+            html += '<div class="report-total-panel"><table class="report-table">';
+            html += '<tr><th>Total</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
+            html += '<tr><td>Possessions</td><td>' + prodTotal.ourPossessions + '</td><td>' + prodTotal.oppPossessions + '</td></tr>';
+            html += '<tr><td>Attacks</td><td>' + prodTotal.ourAttacks + '</td><td>' + prodTotal.oppAttacks + '</td></tr>';
+            html += '<tr><td>Shots</td><td>' + prodTotal.ourShots + '</td><td>' + prodTotal.oppShots + '</td></tr>';
+            html += '<tr><td>Scores</td><td>' + prodTotal.ourScores + '</td><td>' + prodTotal.oppScores + '</td></tr>';
+            html += '</table></div>';
+            html += '</div>';
+
             // Kickouts
             const kickoutStats1st = getKickoutStats('1st');
             const kickoutStats2nd = getKickoutStats('2nd');
@@ -5936,6 +5998,45 @@
             return Object.entries(descriptorCounts)
                 .map(([descriptor, count]) => ({ descriptor, count }))
                 .sort((a, b) => b.count - a.count);
+        }
+
+        function getProductivityStats(periodFilter = null) {
+            let filteredEvents = events;
+            if (periodFilter === '1st') {
+                filteredEvents = events.filter(e => e.period === '1st Half Started');
+            } else if (periodFilter === '2nd') {
+                filteredEvents = events.filter(e => e.period === '2nd Half Started');
+            }
+
+            const shotDescriptors = ['Goal', 'Point from Play', 'Point from Free', '2 Pointer', 'Wide', 'Save/Short', 'For 45'];
+            const scoreDescriptors = ['Goal', 'Point from Play', 'Point from Free', '2 Pointer'];
+            const getPossTeam = descs => {
+                if (descs.includes('Own KO Won') || descs.includes('Opp KO Lost') || descs.includes('Opp T/O Lost') || descs.includes('Our Throw-in')) return 'OUR';
+                if (descs.includes('Opp KO Won') || descs.includes('Own KO Lost') || descs.includes('Our T/O Lost') || descs.includes('Opp Throw-in')) return 'OPP';
+                return null;
+            };
+
+            const sequences = [];
+            let cur = null;
+            filteredEvents.forEach(event => {
+                const descs = event.descriptors.split(', ').map(d => d.trim());
+                const team = getPossTeam(descs);
+                if (team) { if (cur) sequences.push(cur); cur = { team }; return; }
+                if (shotDescriptors.some(s => descs.includes(s)) && cur) { sequences.push(cur); cur = null; }
+            });
+            if (cur) sequences.push(cur);
+
+            const descsOf = e => e.descriptors.split(', ').map(d => d.trim());
+            return {
+                ourPossessions: sequences.filter(s => s.team === 'OUR').length,
+                oppPossessions: sequences.filter(s => s.team === 'OPP').length,
+                ourAttacks: filteredEvents.filter(e => e.type === 'OUR' && descsOf(e).includes('Attack')).length,
+                oppAttacks: filteredEvents.filter(e => e.type === 'OPP' && descsOf(e).includes('Attack')).length,
+                ourShots: filteredEvents.filter(e => e.type === 'OUR' && shotDescriptors.some(s => descsOf(e).includes(s))).length,
+                oppShots: filteredEvents.filter(e => e.type === 'OPP' && shotDescriptors.some(s => descsOf(e).includes(s))).length,
+                ourScores: filteredEvents.filter(e => e.type === 'OUR' && scoreDescriptors.some(s => descsOf(e).includes(s))).length,
+                oppScores: filteredEvents.filter(e => e.type === 'OPP' && scoreDescriptors.some(s => descsOf(e).includes(s))).length,
+            };
         }
 
         function getShotConversion(periodFilter = null) {
