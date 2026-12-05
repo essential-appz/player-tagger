@@ -3825,6 +3825,7 @@
             updateRecentEvents();
             document.getElementById('eventCount').textContent = events.length;
                 updatePeriodStatus();
+            pushToFirebase();
 
             currentPossessionTeam = team;
             updatePossessionDisplay();
@@ -3869,6 +3870,7 @@
             saveToStorage();
             rebuildMatrices();
             updateRecentEvents();
+            pushToFirebase();
         }
 
         function updatePossessionFromEvent(eventDescriptors, eventType) {
@@ -8792,6 +8794,7 @@
             });
 
             saveToStorage();
+            pushToFirebase();
             updateMatrix();
             // Reset team filter to ALL so KO (Team Event) and all generated events are visible
             eventTeamFilter = 'ALL';
