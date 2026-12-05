@@ -1916,11 +1916,7 @@
             <button class="period-btn" onclick="setPeriod(this, '2nd Half Ended')">End 2nd Half</button>
             <button class="period-btn" style="background:#f44336;" onclick="endGame()">End Game</button>
         </div>
-        <div id="periodStatus" style="margin-top:8px; font-size:13px; font-weight:bold; display:flex; align-items:center; justify-content:space-between; color:#555; gap:4px;">
-            <span id="periodStatusTeam1" style="flex:1; text-align:left;"></span>
-            <span id="periodStatusCenter" style="flex:2; text-align:center;">Not Started · 0 events</span>
-            <span id="periodStatusTeam2" style="flex:1; text-align:right;"></span>
-        </div>
+        <div id="periodStatus" style="margin-top:8px; font-size:13px; font-weight:bold; text-align:center; color:#555;">Not Started · 0 events</div>
     </div>
 
     <!-- Video Player Section (Post-Match Mode Only) -->
@@ -3807,7 +3803,6 @@
             }
 
             updateTeamHeaders();
-            updatePeriodStatus();
 
             // Update Log Attack button visibility
             updateVideoVisibility();
@@ -7061,22 +7056,8 @@
         }
 
         function updatePeriodStatus() {
-            const center = document.getElementById('periodStatusCenter');
-            const team1El = document.getElementById('periodStatusTeam1');
-            const team2El = document.getElementById('periodStatusTeam2');
-            if (!center) return;
-
-            center.textContent = `${currentPeriod} · ${events.length} event${events.length !== 1 ? 's' : ''}`;
-
-            const dot = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4CAF50;vertical-align:middle;"></span>';
-            if (team1El) {
-                const hasPossession = currentPossessionTeam === 'OUR';
-                team1El.innerHTML = `${hasPossession ? dot + ' ' : ''}<span style="color:#1565C0;font-size:12px;">${team1Name}</span>`;
-            }
-            if (team2El) {
-                const hasPossession = currentPossessionTeam === 'OPP';
-                team2El.innerHTML = `<span style="color:#c62828;font-size:12px;">${team2Name}</span>${hasPossession ? ' ' + dot : ''}`;
-            }
+            const el = document.getElementById('periodStatus');
+            if (el) el.textContent = `${currentPeriod} · ${events.length} event${events.length !== 1 ? 's' : ''}`;
         }
 
         function updateTeamHeaders() {
