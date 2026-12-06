@@ -4403,37 +4403,6 @@
 
             let html = '';
 
-            // Productivity
-            html += '<div class="report-section">';
-            html += '<h3>Productivity</h3>';
-            html += '<div class="report-halves">';
-            html += '<div class="report-half-panel"><table class="report-table">';
-            html += '<tr><th>1st Half</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
-            html += '<tr><td>Possessions</td><td>' + prod1st.ourPossessions + '</td><td>' + prod1st.oppPossessions + '</td></tr>';
-            html += '<tr><td>Attacks</td><td>' + prod1st.ourAttacks + ' (' + prod1st.ourAttacksPct + ')</td><td>' + prod1st.oppAttacks + ' (' + prod1st.oppAttacksPct + ')</td></tr>';
-            html += '<tr><td>Shots</td><td>' + prod1st.ourShots + ' (' + prod1st.ourShotsPct + ')</td><td>' + prod1st.oppShots + ' (' + prod1st.oppShotsPct + ')</td></tr>';
-            html += '<tr><td>Scores</td><td>' + prod1st.ourScores + ' (' + prod1st.ourScoresPct + ')</td><td>' + prod1st.oppScores + ' (' + prod1st.oppScoresPct + ')</td></tr>';
-            html += '<tr><td>Productivity</td><td>' + prod1st.ourProductivity + '</td><td>' + prod1st.oppProductivity + '</td></tr>';
-            html += '</table></div>';
-            html += '<div class="report-half-panel"><table class="report-table">';
-            html += '<tr><th>2nd Half</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
-            html += '<tr><td>Possessions</td><td>' + prod2nd.ourPossessions + '</td><td>' + prod2nd.oppPossessions + '</td></tr>';
-            html += '<tr><td>Attacks</td><td>' + prod2nd.ourAttacks + ' (' + prod2nd.ourAttacksPct + ')</td><td>' + prod2nd.oppAttacks + ' (' + prod2nd.oppAttacksPct + ')</td></tr>';
-            html += '<tr><td>Shots</td><td>' + prod2nd.ourShots + ' (' + prod2nd.ourShotsPct + ')</td><td>' + prod2nd.oppShots + ' (' + prod2nd.oppShotsPct + ')</td></tr>';
-            html += '<tr><td>Scores</td><td>' + prod2nd.ourScores + ' (' + prod2nd.ourScoresPct + ')</td><td>' + prod2nd.oppScores + ' (' + prod2nd.oppScoresPct + ')</td></tr>';
-            html += '<tr><td>Productivity</td><td>' + prod2nd.ourProductivity + '</td><td>' + prod2nd.oppProductivity + '</td></tr>';
-            html += '</table></div>';
-            html += '</div>';
-            html += '<div class="report-total-panel"><table class="report-table">';
-            html += '<tr><th>Total</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
-            html += '<tr><td>Possessions</td><td>' + prodTotal.ourPossessions + '</td><td>' + prodTotal.oppPossessions + '</td></tr>';
-            html += '<tr><td>Attacks</td><td>' + prodTotal.ourAttacks + ' (' + prodTotal.ourAttacksPct + ')</td><td>' + prodTotal.oppAttacks + ' (' + prodTotal.oppAttacksPct + ')</td></tr>';
-            html += '<tr><td>Shots</td><td>' + prodTotal.ourShots + ' (' + prodTotal.ourShotsPct + ')</td><td>' + prodTotal.oppShots + ' (' + prodTotal.oppShotsPct + ')</td></tr>';
-            html += '<tr><td>Scores</td><td>' + prodTotal.ourScores + ' (' + prodTotal.ourScoresPct + ')</td><td>' + prodTotal.oppScores + ' (' + prodTotal.oppScoresPct + ')</td></tr>';
-            html += '<tr><td>Productivity</td><td>' + prodTotal.ourProductivity + '</td><td>' + prodTotal.oppProductivity + '</td></tr>';
-            html += '</table></div>';
-            html += '</div>';
-
             // Kickouts
             html += '<div class="report-section">';
             html += '<h3>Kickouts</h3>';
@@ -4497,6 +4466,37 @@
             html += '<tr><th>Total</th><th>Shots</th><th>Play</th><th>Free</th><th>Wide</th><th>Short</th><th>45</th><th>%</th></tr>';
             html += '<tr><td>' + team1Name + '</td><td>' + shotTotal.ourShots + '</td><td>' + shotTotal.ourScoresPlay + '</td><td>' + shotTotal.ourScoresFree + '</td><td>' + shotTotal.ourWides + '</td><td>' + shotTotal.ourSaveShot + '</td><td>' + shotTotal.ourFortyFives + '</td><td>' + shotTotal.ourConversion + '%</td></tr>';
             html += '<tr><td>' + team2Name + '</td><td>' + shotTotal.oppShots + '</td><td>' + shotTotal.oppScoresPlay + '</td><td>' + shotTotal.oppScoresFree + '</td><td>' + shotTotal.oppWides + '</td><td>' + shotTotal.oppSaveShot + '</td><td>' + shotTotal.oppFortyFives + '</td><td>' + shotTotal.oppConversion + '%</td></tr>';
+            html += '</table></div>';
+            html += '</div>';
+
+            // Productivity
+            html += '<div class="report-section">';
+            html += '<h3>Productivity</h3>';
+            html += '<div class="report-halves">';
+            html += '<div class="report-half-panel"><table class="report-table">';
+            html += '<tr><th>1st Half</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
+            html += '<tr><td>Possessions</td><td>' + prod1st.ourPossessions + '</td><td>' + prod1st.oppPossessions + '</td></tr>';
+            html += '<tr><td>Attacks</td><td>' + prod1st.ourAttacks + ' (' + prod1st.ourAttacksPct + ')</td><td>' + prod1st.oppAttacks + ' (' + prod1st.oppAttacksPct + ')</td></tr>';
+            html += '<tr><td>Shots</td><td>' + prod1st.ourShots + ' (' + prod1st.ourShotsPct + ')</td><td>' + prod1st.oppShots + ' (' + prod1st.oppShotsPct + ')</td></tr>';
+            html += '<tr><td>Scores</td><td>' + prod1st.ourScores + ' (' + prod1st.ourScoresPct + ')</td><td>' + prod1st.oppScores + ' (' + prod1st.oppScoresPct + ')</td></tr>';
+            html += '<tr><td>Productivity</td><td>' + prod1st.ourProductivity + '</td><td>' + prod1st.oppProductivity + '</td></tr>';
+            html += '</table></div>';
+            html += '<div class="report-half-panel"><table class="report-table">';
+            html += '<tr><th>2nd Half</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
+            html += '<tr><td>Possessions</td><td>' + prod2nd.ourPossessions + '</td><td>' + prod2nd.oppPossessions + '</td></tr>';
+            html += '<tr><td>Attacks</td><td>' + prod2nd.ourAttacks + ' (' + prod2nd.ourAttacksPct + ')</td><td>' + prod2nd.oppAttacks + ' (' + prod2nd.oppAttacksPct + ')</td></tr>';
+            html += '<tr><td>Shots</td><td>' + prod2nd.ourShots + ' (' + prod2nd.ourShotsPct + ')</td><td>' + prod2nd.oppShots + ' (' + prod2nd.oppShotsPct + ')</td></tr>';
+            html += '<tr><td>Scores</td><td>' + prod2nd.ourScores + ' (' + prod2nd.ourScoresPct + ')</td><td>' + prod2nd.oppScores + ' (' + prod2nd.oppScoresPct + ')</td></tr>';
+            html += '<tr><td>Productivity</td><td>' + prod2nd.ourProductivity + '</td><td>' + prod2nd.oppProductivity + '</td></tr>';
+            html += '</table></div>';
+            html += '</div>';
+            html += '<div class="report-total-panel"><table class="report-table">';
+            html += '<tr><th>Total</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
+            html += '<tr><td>Possessions</td><td>' + prodTotal.ourPossessions + '</td><td>' + prodTotal.oppPossessions + '</td></tr>';
+            html += '<tr><td>Attacks</td><td>' + prodTotal.ourAttacks + ' (' + prodTotal.ourAttacksPct + ')</td><td>' + prodTotal.oppAttacks + ' (' + prodTotal.oppAttacksPct + ')</td></tr>';
+            html += '<tr><td>Shots</td><td>' + prodTotal.ourShots + ' (' + prodTotal.ourShotsPct + ')</td><td>' + prodTotal.oppShots + ' (' + prodTotal.oppShotsPct + ')</td></tr>';
+            html += '<tr><td>Scores</td><td>' + prodTotal.ourScores + ' (' + prodTotal.ourScoresPct + ')</td><td>' + prodTotal.oppScores + ' (' + prodTotal.oppScoresPct + ')</td></tr>';
+            html += '<tr><td>Productivity</td><td>' + prodTotal.ourProductivity + '</td><td>' + prodTotal.oppProductivity + '</td></tr>';
             html += '</table></div>';
             html += '</div>';
 
@@ -5600,41 +5600,10 @@
             const reportsContent = document.getElementById('reportsContent');
             let html = '';
 
-            // Productivity
+            // Kickouts
             const prod1st = getProductivityStats('1st');
             const prod2nd = getProductivityStats('2nd');
             const prodTotal = getProductivityStats();
-            html += '<div class="report-section">';
-            html += '<h3>Productivity</h3>';
-            html += '<div class="report-halves">';
-            html += '<div class="report-half-panel"><table class="report-table">';
-            html += '<tr><th>1st Half</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
-            html += '<tr><td>Possessions</td><td>' + prod1st.ourPossessions + '</td><td>' + prod1st.oppPossessions + '</td></tr>';
-            html += '<tr><td>Attacks</td><td>' + prod1st.ourAttacks + ' (' + prod1st.ourAttacksPct + ')</td><td>' + prod1st.oppAttacks + ' (' + prod1st.oppAttacksPct + ')</td></tr>';
-            html += '<tr><td>Shots</td><td>' + prod1st.ourShots + ' (' + prod1st.ourShotsPct + ')</td><td>' + prod1st.oppShots + ' (' + prod1st.oppShotsPct + ')</td></tr>';
-            html += '<tr><td>Scores</td><td>' + prod1st.ourScores + ' (' + prod1st.ourScoresPct + ')</td><td>' + prod1st.oppScores + ' (' + prod1st.oppScoresPct + ')</td></tr>';
-            html += '<tr><td>Productivity</td><td>' + prod1st.ourProductivity + '</td><td>' + prod1st.oppProductivity + '</td></tr>';
-            html += '</table></div>';
-            html += '<div class="report-half-panel"><table class="report-table">';
-            html += '<tr><th>2nd Half</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
-            html += '<tr><td>Possessions</td><td>' + prod2nd.ourPossessions + '</td><td>' + prod2nd.oppPossessions + '</td></tr>';
-            html += '<tr><td>Attacks</td><td>' + prod2nd.ourAttacks + ' (' + prod2nd.ourAttacksPct + ')</td><td>' + prod2nd.oppAttacks + ' (' + prod2nd.oppAttacksPct + ')</td></tr>';
-            html += '<tr><td>Shots</td><td>' + prod2nd.ourShots + ' (' + prod2nd.ourShotsPct + ')</td><td>' + prod2nd.oppShots + ' (' + prod2nd.oppShotsPct + ')</td></tr>';
-            html += '<tr><td>Scores</td><td>' + prod2nd.ourScores + ' (' + prod2nd.ourScoresPct + ')</td><td>' + prod2nd.oppScores + ' (' + prod2nd.oppScoresPct + ')</td></tr>';
-            html += '<tr><td>Productivity</td><td>' + prod2nd.ourProductivity + '</td><td>' + prod2nd.oppProductivity + '</td></tr>';
-            html += '</table></div>';
-            html += '</div>';
-            html += '<div class="report-total-panel"><table class="report-table">';
-            html += '<tr><th>Total</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
-            html += '<tr><td>Possessions</td><td>' + prodTotal.ourPossessions + '</td><td>' + prodTotal.oppPossessions + '</td></tr>';
-            html += '<tr><td>Attacks</td><td>' + prodTotal.ourAttacks + ' (' + prodTotal.ourAttacksPct + ')</td><td>' + prodTotal.oppAttacks + ' (' + prodTotal.oppAttacksPct + ')</td></tr>';
-            html += '<tr><td>Shots</td><td>' + prodTotal.ourShots + ' (' + prodTotal.ourShotsPct + ')</td><td>' + prodTotal.oppShots + ' (' + prodTotal.oppShotsPct + ')</td></tr>';
-            html += '<tr><td>Scores</td><td>' + prodTotal.ourScores + ' (' + prodTotal.ourScoresPct + ')</td><td>' + prodTotal.oppScores + ' (' + prodTotal.oppScoresPct + ')</td></tr>';
-            html += '<tr><td>Productivity</td><td>' + prodTotal.ourProductivity + '</td><td>' + prodTotal.oppProductivity + '</td></tr>';
-            html += '</table></div>';
-            html += '</div>';
-
-            // Kickouts
             const kickoutStats1st = getKickoutStats('1st');
             const kickoutStats2nd = getKickoutStats('2nd');
             const kickoutStatsTotal = getKickoutStats();
@@ -5706,6 +5675,37 @@
             html += '<tr><th>Total</th><th>Shots</th><th>From<br>Play</th><th>From<br>Free</th><th>Wides</th><th>Short<br>Save</th><th>For<br>45</th><th>%</th></tr>';
             html += '<tr><td>' + team1Name + '</td><td>' + shotStatsTotal.ourShots + '</td><td>' + shotStatsTotal.ourScoresPlay + '</td><td>' + shotStatsTotal.ourScoresFree + '</td><td>' + shotStatsTotal.ourWides + '</td><td>' + shotStatsTotal.ourSaveShot + '</td><td>' + shotStatsTotal.ourFortyFives + '</td><td>' + shotStatsTotal.ourConversion + '%</td></tr>';
             html += '<tr><td>' + team2Name + '</td><td>' + shotStatsTotal.oppShots + '</td><td>' + shotStatsTotal.oppScoresPlay + '</td><td>' + shotStatsTotal.oppScoresFree + '</td><td>' + shotStatsTotal.oppWides + '</td><td>' + shotStatsTotal.oppSaveShot + '</td><td>' + shotStatsTotal.oppFortyFives + '</td><td>' + shotStatsTotal.oppConversion + '%</td></tr>';
+            html += '</table></div>';
+            html += '</div>';
+
+            // Productivity
+            html += '<div class="report-section">';
+            html += '<h3>Productivity</h3>';
+            html += '<div class="report-halves">';
+            html += '<div class="report-half-panel"><table class="report-table">';
+            html += '<tr><th>1st Half</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
+            html += '<tr><td>Possessions</td><td>' + prod1st.ourPossessions + '</td><td>' + prod1st.oppPossessions + '</td></tr>';
+            html += '<tr><td>Attacks</td><td>' + prod1st.ourAttacks + ' (' + prod1st.ourAttacksPct + ')</td><td>' + prod1st.oppAttacks + ' (' + prod1st.oppAttacksPct + ')</td></tr>';
+            html += '<tr><td>Shots</td><td>' + prod1st.ourShots + ' (' + prod1st.ourShotsPct + ')</td><td>' + prod1st.oppShots + ' (' + prod1st.oppShotsPct + ')</td></tr>';
+            html += '<tr><td>Scores</td><td>' + prod1st.ourScores + ' (' + prod1st.ourScoresPct + ')</td><td>' + prod1st.oppScores + ' (' + prod1st.oppScoresPct + ')</td></tr>';
+            html += '<tr><td>Productivity</td><td>' + prod1st.ourProductivity + '</td><td>' + prod1st.oppProductivity + '</td></tr>';
+            html += '</table></div>';
+            html += '<div class="report-half-panel"><table class="report-table">';
+            html += '<tr><th>2nd Half</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
+            html += '<tr><td>Possessions</td><td>' + prod2nd.ourPossessions + '</td><td>' + prod2nd.oppPossessions + '</td></tr>';
+            html += '<tr><td>Attacks</td><td>' + prod2nd.ourAttacks + ' (' + prod2nd.ourAttacksPct + ')</td><td>' + prod2nd.oppAttacks + ' (' + prod2nd.oppAttacksPct + ')</td></tr>';
+            html += '<tr><td>Shots</td><td>' + prod2nd.ourShots + ' (' + prod2nd.ourShotsPct + ')</td><td>' + prod2nd.oppShots + ' (' + prod2nd.oppShotsPct + ')</td></tr>';
+            html += '<tr><td>Scores</td><td>' + prod2nd.ourScores + ' (' + prod2nd.ourScoresPct + ')</td><td>' + prod2nd.oppScores + ' (' + prod2nd.oppScoresPct + ')</td></tr>';
+            html += '<tr><td>Productivity</td><td>' + prod2nd.ourProductivity + '</td><td>' + prod2nd.oppProductivity + '</td></tr>';
+            html += '</table></div>';
+            html += '</div>';
+            html += '<div class="report-total-panel"><table class="report-table">';
+            html += '<tr><th>Total</th><th>' + team1Name + '</th><th>' + team2Name + '</th></tr>';
+            html += '<tr><td>Possessions</td><td>' + prodTotal.ourPossessions + '</td><td>' + prodTotal.oppPossessions + '</td></tr>';
+            html += '<tr><td>Attacks</td><td>' + prodTotal.ourAttacks + ' (' + prodTotal.ourAttacksPct + ')</td><td>' + prodTotal.oppAttacks + ' (' + prodTotal.oppAttacksPct + ')</td></tr>';
+            html += '<tr><td>Shots</td><td>' + prodTotal.ourShots + ' (' + prodTotal.ourShotsPct + ')</td><td>' + prodTotal.oppShots + ' (' + prodTotal.oppShotsPct + ')</td></tr>';
+            html += '<tr><td>Scores</td><td>' + prodTotal.ourScores + ' (' + prodTotal.ourScoresPct + ')</td><td>' + prodTotal.oppScores + ' (' + prodTotal.oppScoresPct + ')</td></tr>';
+            html += '<tr><td>Productivity</td><td>' + prodTotal.ourProductivity + '</td><td>' + prodTotal.oppProductivity + '</td></tr>';
             html += '</table></div>';
             html += '</div>';
 
