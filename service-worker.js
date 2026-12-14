@@ -1,7 +1,7 @@
 // Service Worker for Player Tagger PWA
 // Version 1.2.0
 
-const CACHE_NAME = 'player-tagger-v1.28.0';
+const CACHE_NAME = 'player-tagger-v1.29.0';
 const RUNTIME_CACHE = 'player-tagger-runtime';
 
 // Files to cache on install
