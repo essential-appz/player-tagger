@@ -1762,6 +1762,158 @@
             }
         }
 
+        /* ===== DARK MODE ===== */
+        body.dark-mode {
+            background: #1a1a1e;
+            color: #e2e2e2;
+        }
+        body.dark-mode .section,
+        body.dark-mode .team-panel,
+        body.dark-mode .recent-events {
+            background: #252528;
+            color: #e2e2e2;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+        }
+        body.dark-mode .stat-box {
+            background: #252528;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+        }
+        body.dark-mode .modal-content,
+        body.dark-mode .ios-install-content {
+            background: #252528;
+            color: #e2e2e2;
+        }
+        body.dark-mode .modal-content h2,
+        body.dark-mode .modal-content p,
+        body.dark-mode .section h2,
+        body.dark-mode h2 {
+            color: #e2e2e2;
+        }
+        body.dark-mode .modal-content h3 {
+            color: #e2e2e2;
+            border-bottom-color: #8ecb9b;
+        }
+        body.dark-mode h1 { color: #8ecb9b; }
+        body.dark-mode .stat-value { color: #8ecb9b; }
+        body.dark-mode .stat-label { color: #aaa; }
+        body.dark-mode .version { color: #777; }
+
+        /* Header buttons */
+        body.dark-mode .header-btn {
+            background: #8ecb9b;
+            color: #1a1a1e;
+        }
+        body.dark-mode .header-btn:hover { background: #71b880; }
+        body.dark-mode .header-btn#darkModeBtn { background: transparent; color: #e2e2e2; font-size: 18px; }
+        body.dark-mode .header-btn#darkModeBtn:hover { background: #2e2e32; }
+        body.dark-mode .mode-btn { background: #333 !important; color: #aaa !important; }
+        body.dark-mode .mode-btn.active-mode { background: #8ecb9b !important; color: #1a1a1e !important; }
+        body.dark-mode .premium-badge { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+
+        /* Player buttons */
+        body.dark-mode .formation-row button,
+        body.dark-mode .subs-row button,
+        body.dark-mode .button-grid button {
+            background: #2e2e32;
+            color: #e2e2e2;
+            border-color: #404044;
+        }
+        body.dark-mode .category-btn.selected { background: #8ecb9b; color: #1a1a1e; border-color: #8ecb9b; }
+        body.dark-mode .subs-container { border-top-color: #404044; }
+        body.dark-mode .subs-label { color: #aaa; }
+        body.dark-mode .team-label { color: #aaa; }
+
+        /* Period buttons */
+        body.dark-mode .period-btn { background: #2e2e32; color: #e2e2e2; border-color: #404044; }
+        body.dark-mode .period-btn.active { background: #4CAF50; color: white; border-color: #4CAF50; }
+
+        /* Descriptor buttons */
+        body.dark-mode .descriptor-btn { background: #2e2e32; border-color: #ff9800; color: #e2e2e2; }
+        body.dark-mode .descriptor-btn.selected { background: #ff9800; color: white; }
+
+        /* Inputs & selects */
+        body.dark-mode input:not([type="range"]),
+        body.dark-mode select,
+        body.dark-mode textarea {
+            background: #2e2e32;
+            color: #e2e2e2;
+            border-color: #404044;
+        }
+        body.dark-mode .speed-select { background: #2e2e32; color: #e2e2e2; border-color: #404044; }
+        body.dark-mode .control-group input[type="text"] { background: #2e2e32; color: #e2e2e2; border-color: #404044; }
+
+        /* Status bar */
+        body.dark-mode #status { background: #1a2f20; color: #c8e6c9; }
+        body.dark-mode .game-name-display { background: #1a2f20; color: #c8e6c9; }
+
+        /* Matrix */
+        body.dark-mode .matrix-table th { background: #4a7c59; color: #e2e2e2; border-color: #404044; }
+        body.dark-mode .matrix-table th.category-header { background: #3a6347; }
+        body.dark-mode .matrix-table td { border-color: #404044; color: #e2e2e2; }
+        body.dark-mode .matrix-table td.category-cell { background: #2e2e32; color: #e2e2e2; }
+        body.dark-mode .matrix-table tr.opp-row td.category-cell { background: #332e1a; }
+        body.dark-mode .matrix-table td.count-cell:hover { background: #1a2f20; }
+        body.dark-mode .matrix-table td.count-cell.has-events { background: #2d5a35; color: #8ecb9b; }
+
+        /* Reports */
+        body.dark-mode .report-section { background: #2e2e32; color: #e2e2e2; }
+        body.dark-mode .report-section h3 { color: #e2e2e2; }
+        body.dark-mode .report-table { background: #252528; }
+        body.dark-mode .report-table th { background: #4a7c59; color: #e2e2e2; }
+        body.dark-mode .report-table td { border-bottom-color: #404044; color: #e2e2e2; }
+        body.dark-mode .report-stat { background: #2e2e32; color: #e2e2e2; }
+        body.dark-mode .report-stat strong { color: #8ecb9b; }
+
+        /* Event log */
+        body.dark-mode .recent-event-item { background: #2e2e32; color: #e2e2e2; }
+        body.dark-mode .recent-event-item.editing { background: #332b1a; border-color: #ff9800; }
+        body.dark-mode .recent-event-time { color: #8ecb9b; }
+        body.dark-mode .recent-event-desc { color: #aaa; }
+        body.dark-mode .no-recent-events { color: #aaa; }
+
+        /* Saved games */
+        body.dark-mode .saved-games-list { background: #2e2e32; }
+        body.dark-mode .saved-game-item { background: #252528; color: #e2e2e2; }
+        body.dark-mode .no-saves { color: #aaa; }
+        body.dark-mode .download-save-btn { background: #4a7c59; }
+        body.dark-mode .view-event-btn { background: #4a7c59; }
+        body.dark-mode .view-event-btn:hover { background: #3a6347; }
+
+        /* Modal misc */
+        body.dark-mode .modal-close { color: #aaa; }
+        body.dark-mode .modal-close:hover { background: #2e2e32; color: #e2e2e2; }
+        body.dark-mode .form-group label { color: #e2e2e2; }
+        body.dark-mode .control-section h4 { color: #8ecb9b; border-bottom-color: #404044; }
+
+        /* Game settings modal */
+        body.dark-mode .mode-selector { background: #1a2f20; border-color: #8ecb9b; }
+        body.dark-mode .mode-option { background: #2e2e32; border-color: #404044; color: #e2e2e2; }
+        body.dark-mode .mode-option:hover { border-color: #8ecb9b; }
+        body.dark-mode .mode-option.active { background: #8ecb9b; color: #1a1a1e; border-color: #8ecb9b; }
+
+        /* Descriptors manager */
+        body.dark-mode .descriptors-manager { background: #2e2e32; }
+        body.dark-mode .descriptor-item { background: #252528; color: #e2e2e2; }
+        body.dark-mode .descriptor-lock-message { background: #332b1a; }
+        body.dark-mode .add-descriptor-row input { background: #2e2e32; color: #e2e2e2; border-color: #404044; }
+        body.dark-mode .add-descriptor-row input:disabled { background: #252528; }
+
+        /* License modal */
+        body.dark-mode .license-info { background: #1a2f20; color: #e2e2e2; }
+        body.dark-mode .trial-info { background: #1a2f20; }
+        body.dark-mode .trial-info strong { color: #8ecb9b; }
+        body.dark-mode .price-info { background: #2e2e32; }
+        body.dark-mode .license-key-input { background: #2e2e32; color: #e2e2e2; border-color: #404044; }
+        body.dark-mode .ios-install-content h3 { color: #8ecb9b; }
+
+        /* Upgrade overlay */
+        body.dark-mode .upgrade-overlay { background: rgba(37, 37, 40, 0.95); }
+        body.dark-mode .upgrade-overlay h3 { color: #8ecb9b; }
+        body.dark-mode .upgrade-overlay p { color: #aaa; }
+
+        /* Viewer stats panel */
+        body.dark-mode #viewerStatsPanel { background: #1a1a1e; }
+
         /* ===== LIVE SHARE / VIEWER MODE ===== */
         body.viewer-mode .tagger-only { display: none !important; }
 
@@ -1852,6 +2004,7 @@
         </div>
         <h1>Player Tagger <span class="version">v3.0</span></h1>
         <div class="header-right">
+            <button id="darkModeBtn" onclick="toggleDarkMode()" class="header-btn" title="Toggle dark mode" style="flex:0 0 auto; padding:8px 10px; font-size:18px; background:transparent; color:#333; border:1px solid #ddd;">🌙</button>
             <button onclick="openLicenseModal()" class="header-btn premium-badge tagger-only" id="premiumBadge">
                 ⭐ Premium
             </button>
@@ -2819,6 +2972,12 @@
 
         // Initialize
         function init() {
+            // Apply dark mode before rendering to avoid flash
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                document.body.classList.add('dark-mode');
+                const btn = document.getElementById('darkModeBtn');
+                if (btn) btn.textContent = '☀️';
+            }
             checkLicenseStatus();
             loadCustomDescriptors();
             loadGameMode();
@@ -3411,6 +3570,14 @@
             // Rebuild
             buildMatrix();
             updateMatrix();
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
+            const btn = document.getElementById('darkModeBtn');
+            if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+            updateTeamHeaders(); // refresh possession label colours
         }
 
         function openNewGameModal() {
@@ -7344,10 +7511,13 @@
             const inPossessionLabel = document.getElementById('inPossessionLabel');
             const logAttackBtn = document.getElementById('logAttackBtn');
             if (inPossessionLabel) {
+                const isDark = document.body.classList.contains('dark-mode');
+                const ourColor = isDark ? '#8ecb9b' : '#1565C0';
+                const oppColor = isDark ? '#ff7070' : '#c62828';
                 if (currentPossessionTeam === 'OUR') {
-                    inPossessionLabel.innerHTML = `<strong>Possession: <span style="color:#1565C0;">${team1Name}</span></strong>`;
+                    inPossessionLabel.innerHTML = `<strong>Possession: <span style="color:${ourColor};">${team1Name}</span></strong>`;
                 } else if (currentPossessionTeam === 'OPP') {
-                    inPossessionLabel.innerHTML = `<strong>Possession: <span style="color:#c62828;">${team2Name}</span></strong>`;
+                    inPossessionLabel.innerHTML = `<strong>Possession: <span style="color:${oppColor};">${team2Name}</span></strong>`;
                 } else {
                     inPossessionLabel.innerHTML = '';
                 }
