@@ -4451,7 +4451,6 @@
             // Shot Conversion
             html += '<div class="report-section">';
             html += '<h3>Shot Conversion</h3>';
-            html += '<div class="report-halves">';
             html += '<div class="report-half-panel"><table class="report-table">';
             html += '<tr><th>1st Half</th><th>Shots</th><th>Play</th><th>Free</th><th>Wide</th><th>Short</th><th>45</th><th>%</th></tr>';
             html += '<tr><td>' + team1Name + '</td><td>' + shot1st.ourShots + '</td><td>' + shot1st.ourScoresPlay + '</td><td>' + shot1st.ourScoresFree + '</td><td>' + shot1st.ourWides + '</td><td>' + shot1st.ourSaveShot + '</td><td>' + shot1st.ourFortyFives + '</td><td>' + shot1st.ourConversion + '%</td></tr>';
@@ -4462,7 +4461,6 @@
             html += '<tr><td>' + team1Name + '</td><td>' + shot2nd.ourShots + '</td><td>' + shot2nd.ourScoresPlay + '</td><td>' + shot2nd.ourScoresFree + '</td><td>' + shot2nd.ourWides + '</td><td>' + shot2nd.ourSaveShot + '</td><td>' + shot2nd.ourFortyFives + '</td><td>' + shot2nd.ourConversion + '%</td></tr>';
             html += '<tr><td>' + team2Name + '</td><td>' + shot2nd.oppShots + '</td><td>' + shot2nd.oppScoresPlay + '</td><td>' + shot2nd.oppScoresFree + '</td><td>' + shot2nd.oppWides + '</td><td>' + shot2nd.oppSaveShot + '</td><td>' + shot2nd.oppFortyFives + '</td><td>' + shot2nd.oppConversion + '%</td></tr>';
             html += '</table></div>';
-            html += '</div>';
             html += '<div class="report-total-panel"><table class="report-table">';
             html += '<tr><th>Total</th><th>Shots</th><th>Play</th><th>Free</th><th>Wide</th><th>Short</th><th>45</th><th>%</th></tr>';
             html += '<tr><td>' + team1Name + '</td><td>' + shotTotal.ourShots + '</td><td>' + shotTotal.ourScoresPlay + '</td><td>' + shotTotal.ourScoresFree + '</td><td>' + shotTotal.ourWides + '</td><td>' + shotTotal.ourSaveShot + '</td><td>' + shotTotal.ourFortyFives + '</td><td>' + shotTotal.ourConversion + '%</td></tr>';
@@ -5660,7 +5658,6 @@
             const shotStatsTotal = getShotConversion();
             html += '<div class="report-section">';
             html += '<h3>Shot Conversion</h3>';
-            html += '<div class="report-halves">';
             html += '<div class="report-half-panel"><table class="report-table">';
             html += '<tr><th>1st Half</th><th>Shots</th><th>From<br>Play</th><th>From<br>Free</th><th>Wides</th><th>Short<br>Save</th><th>For<br>45</th><th>%</th></tr>';
             html += '<tr><td>' + team1Name + '</td><td>' + shotStats1st.ourShots + '</td><td>' + shotStats1st.ourScoresPlay + '</td><td>' + shotStats1st.ourScoresFree + '</td><td>' + shotStats1st.ourWides + '</td><td>' + shotStats1st.ourSaveShot + '</td><td>' + shotStats1st.ourFortyFives + '</td><td>' + shotStats1st.ourConversion + '%</td></tr>';
@@ -5671,7 +5668,6 @@
             html += '<tr><td>' + team1Name + '</td><td>' + shotStats2nd.ourShots + '</td><td>' + shotStats2nd.ourScoresPlay + '</td><td>' + shotStats2nd.ourScoresFree + '</td><td>' + shotStats2nd.ourWides + '</td><td>' + shotStats2nd.ourSaveShot + '</td><td>' + shotStats2nd.ourFortyFives + '</td><td>' + shotStats2nd.ourConversion + '%</td></tr>';
             html += '<tr><td>' + team2Name + '</td><td>' + shotStats2nd.oppShots + '</td><td>' + shotStats2nd.oppScoresPlay + '</td><td>' + shotStats2nd.oppScoresFree + '</td><td>' + shotStats2nd.oppWides + '</td><td>' + shotStats2nd.oppSaveShot + '</td><td>' + shotStats2nd.oppFortyFives + '</td><td>' + shotStats2nd.oppConversion + '%</td></tr>';
             html += '</table></div>';
-            html += '</div>';
             html += '<div class="report-total-panel"><table class="report-table">';
             html += '<tr><th>Total</th><th>Shots</th><th>From<br>Play</th><th>From<br>Free</th><th>Wides</th><th>Short<br>Save</th><th>For<br>45</th><th>%</th></tr>';
             html += '<tr><td>' + team1Name + '</td><td>' + shotStatsTotal.ourShots + '</td><td>' + shotStatsTotal.ourScoresPlay + '</td><td>' + shotStatsTotal.ourScoresFree + '</td><td>' + shotStatsTotal.ourWides + '</td><td>' + shotStatsTotal.ourSaveShot + '</td><td>' + shotStatsTotal.ourFortyFives + '</td><td>' + shotStatsTotal.ourConversion + '%</td></tr>';
