@@ -1762,6 +1762,200 @@
             }
         }
 
+        /* ===== WIZARD MODAL ===== */
+        .wizard-modal-content {
+            max-width: 700px;
+            width: 95%;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .wizard-steps {
+            display: flex;
+            margin: 0 0 18px 0;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .wizard-step-ind {
+            flex: 1;
+            text-align: center;
+            padding: 8px 2px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #bbb;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .wizard-step-ind.active { color: #2196F3; border-bottom-color: #2196F3; }
+        .wizard-step-ind.done   { color: #4CAF50; border-bottom-color: #4CAF50; }
+        #wizardStepContent {
+            flex: 1;
+            overflow-y: auto;
+            min-height: 280px;
+        }
+        .wizard-footer {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid #eee;
+        }
+        .wizard-score-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+        .wizard-score-table th {
+            background: #2196F3;
+            color: white;
+            padding: 7px 6px;
+            text-align: left;
+            font-size: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+        .wizard-score-table td { padding: 3px 3px; border-bottom: 1px solid #f0f0f0; }
+        .wizard-score-table input,
+        .wizard-score-table select {
+            width: 100%;
+            padding: 5px 4px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 12px;
+            box-sizing: border-box;
+        }
+        .wizard-score-table .wscore-team-btn {
+            width: 100%;
+            padding: 5px 4px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #e3f2fd;
+            color: #1565C0;
+        }
+        .wizard-score-table .wscore-team-btn.opp {
+            background: #ffebee;
+            color: #c62828;
+        }
+        .wizard-score-table .wdel-btn {
+            background: none;
+            border: none;
+            color: #f44336;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 2px 6px;
+            font-weight: bold;
+        }
+        .wizard-inference-preview {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+        .wizard-inference-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        .wizard-inference-row:last-child { border-bottom: none; }
+        .wizard-inference-total {
+            font-weight: bold;
+            padding-top: 8px;
+            border-top: 2px solid #ddd;
+            margin-top: 4px;
+        }
+        .wizard-warning {
+            background: #fff3e0;
+            border-left: 3px solid #ff9800;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        .wizard-roster-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .wizard-roster-col h4 {
+            font-size: 13px;
+            margin: 0 0 8px 0;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .wizard-roster-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+            font-size: 12px;
+        }
+        .wizard-roster-num {
+            width: 28px;
+            text-align: center;
+            font-weight: bold;
+            color: #666;
+            flex-shrink: 0;
+        }
+        .wizard-roster-name {
+            flex: 1;
+            padding: 4px 6px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .wizard-ko-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .wizard-ko-half {
+            background: #f5f5f5;
+            border-radius: 6px;
+            padding: 12px;
+        }
+        .wizard-ko-half h4 { font-size: 13px; margin: 0 0 10px 0; }
+        .wizard-ko-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+        .wizard-ko-row input {
+            width: 60px;
+            padding: 4px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 13px;
+        }
+        .inferred-legend {
+            font-size: 11px;
+            color: #888;
+            padding: 4px 0 6px 0;
+            display: none;
+        }
+        .inferred-legend.visible { display: block; }
+
+        /* ===== INFERRED / ESTIMATED EVENT LOG ITEMS ===== */
+        .recent-event-item.inferred {
+            border-left: 3px solid #ff9800;
+            background: #fffcf5;
+        }
+        .recent-event-item.estimated {
+            border-left: 3px dashed #ff9800;
+            background: #fffcf5;
+        }
+
         /* ===== DARK MODE ===== */
         body.dark-mode {
             background: #1a1a1e;
@@ -1914,6 +2108,32 @@
         /* Viewer stats panel */
         body.dark-mode #viewerStatsPanel { background: #1a1a1e; }
 
+        /* Inferred event items */
+        body.dark-mode .recent-event-item.inferred,
+        body.dark-mode .recent-event-item.estimated { background: #2a2510; }
+
+        /* Wizard modal */
+        body.dark-mode .wizard-steps { border-bottom-color: #404044; }
+        body.dark-mode .wizard-step-ind { color: #555; }
+        body.dark-mode .wizard-step-ind.active { color: #8ecb9b; border-bottom-color: #8ecb9b; }
+        body.dark-mode .wizard-step-ind.done { color: #4CAF50; border-bottom-color: #4CAF50; }
+        body.dark-mode .wizard-footer { border-top-color: #404044; }
+        body.dark-mode .wizard-score-table th { background: #4a7c59; }
+        body.dark-mode .wizard-score-table td { border-bottom-color: #333; }
+        body.dark-mode .wizard-score-table input,
+        body.dark-mode .wizard-score-table select { background: #2e2e32; color: #e2e2e2; border-color: #404044; }
+        body.dark-mode .wizard-score-table .wscore-team-btn { background: #1a2f3a; color: #8ecb9b; border-color: #404044; }
+        body.dark-mode .wizard-score-table .wscore-team-btn.opp { background: #2f1a1a; color: #ff7070; }
+        body.dark-mode .wizard-inference-preview { background: #2e2e32; }
+        body.dark-mode .wizard-inference-row { border-bottom-color: #404044; }
+        body.dark-mode .wizard-inference-total { border-top-color: #404044; }
+        body.dark-mode .wizard-warning { background: #2a1f10; }
+        body.dark-mode .wizard-roster-col h4 { border-bottom-color: #404044; }
+        body.dark-mode .wizard-roster-name { background: #2e2e32; color: #e2e2e2; border-color: #404044; }
+        body.dark-mode .wizard-roster-num { color: #aaa; }
+        body.dark-mode .wizard-ko-half { background: #2e2e32; }
+        body.dark-mode .wizard-ko-row input { background: #252528; color: #e2e2e2; border-color: #404044; }
+
         /* ===== LIVE SHARE / VIEWER MODE ===== */
         body.viewer-mode .tagger-only { display: none !important; }
 
@@ -2004,6 +2224,7 @@
         </div>
         <h1>Player Tagger <span class="version">v3.0</span></h1>
         <div class="header-right">
+            <button onclick="openWizard()" class="header-btn tagger-only" id="wizardBtn" title="Match Wizard — build event data from scores" style="background:#7c4dff; color:white;">🧙 Wizard</button>
             <button id="darkModeBtn" onclick="toggleDarkMode()" class="header-btn" title="Toggle dark mode" style="flex:0 0 auto; padding:8px 10px; font-size:18px; background:transparent; color:#333; border:1px solid #ddd;">🌙</button>
             <button onclick="openLicenseModal()" class="header-btn premium-badge tagger-only" id="premiumBadge">
                 ⭐ Premium
@@ -2262,6 +2483,11 @@
 
     <div class="recent-events tagger-only">
         <h3>Logged Events</h3>
+        <div id="inferredLegend" class="inferred-legend">
+            <span style="border-left:3px solid #ff9800; padding-left:5px; margin-right:12px;">🔶 Inferred</span>
+            <span style="border-left:3px dashed #ff9800; padding-left:5px; margin-right:12px;">❓ Estimated</span>
+            <span style="color:#bbb;">· times marked ~ are approximate</span>
+        </div>
         <div style="margin-bottom: 10px; padding: 10px; background: #f5f5f5; border-radius: 6px;">
             <div style="margin-bottom: 8px;">
                 <label style="font-size: 12px; font-weight: bold; color: #666; display: block; margin-bottom: 5px;">Team:</label>
@@ -2970,6 +3196,11 @@
         let syncIntervalId = null;
         let viewerClockInterval = null;
 
+        // Wizard state
+        let wizardDraft = null;
+        let wizardStep = 1;
+        const WIZARD_STEPS = 5;
+
         // Initialize
         function init() {
             // Apply dark mode before rendering to avoid flash
@@ -3570,6 +3801,509 @@
             // Rebuild
             buildMatrix();
             updateMatrix();
+        }
+
+        // ============================================================
+        // MATCH WIZARD
+        // ============================================================
+
+        const WIZARD_SCORE_TYPES = ['Goal','Point from Play','Point from Free','2 Pointer'];
+
+        function wizardSecsToTime(s) {
+            return String(Math.floor(s / 60)).padStart(2,'0') + ':' + String(s % 60).padStart(2,'0');
+        }
+        function wizardTimeToSecs(t) {
+            if (!t) return 0;
+            const clean = String(t).replace('~','').trim();
+            const p = clean.split(':');
+            if (p.length !== 2) return 0;
+            return parseInt(p[0]) * 60 + parseInt(p[1]);
+        }
+
+        function initWizardDraft() {
+            return {
+                step: 1,
+                setup: { team1: team1Name || '', team2: team2Name || '', date: '', competition: '', halfLength: 30 },
+                rosters: { our: Array.from({length:15},(_,i)=>({num:i+1,name:''})),
+                            opp: Array.from({length:15},(_,i)=>({num:i+1,name:''})) },
+                scores: [],
+                kickouts: { our1stWon:0, our1stLost:0, opp1stWon:0, opp1stLost:0,
+                             our2ndWon:0, our2ndLost:0, opp2ndWon:0, opp2ndLost:0 },
+                toggles: { shots:true, attacks:true, fouls:true, kickouts:true },
+                savedAt: null
+            };
+        }
+
+        function openWizard() {
+            const raw = localStorage.getItem('wizardDraft');
+            if (raw) {
+                try {
+                    const saved = JSON.parse(raw);
+                    const d = new Date(saved.savedAt).toLocaleDateString();
+                    if (confirm('Resume wizard saved on ' + d + '?\n\nCancel to start fresh.')) {
+                        wizardDraft = saved;
+                        wizardStep = saved.step || 1;
+                    } else {
+                        wizardDraft = initWizardDraft();
+                        wizardStep = 1;
+                    }
+                } catch(e) { wizardDraft = initWizardDraft(); wizardStep = 1; }
+            } else {
+                wizardDraft = initWizardDraft();
+                wizardStep = 1;
+            }
+            document.getElementById('wizardModal').classList.add('active');
+            renderWizardStep();
+        }
+
+        function closeWizard() {
+            document.getElementById('wizardModal').classList.remove('active');
+        }
+
+        function saveWizardAndClose() {
+            collectWizardStepData();
+            wizardDraft.step = wizardStep;
+            wizardDraft.savedAt = new Date().toISOString();
+            localStorage.setItem('wizardDraft', JSON.stringify(wizardDraft));
+            closeWizard();
+        }
+
+        function wizardNext() {
+            collectWizardStepData();
+            if (wizardStep < WIZARD_STEPS) {
+                wizardStep++;
+                renderWizardStep();
+            }
+        }
+
+        function wizardBack() {
+            collectWizardStepData();
+            if (wizardStep > 1) {
+                wizardStep--;
+                renderWizardStep();
+            }
+        }
+
+        function renderWizardStep() {
+            // Update step indicators
+            for (let i = 1; i <= WIZARD_STEPS; i++) {
+                const el = document.getElementById('wsi-' + i);
+                el.className = 'wizard-step-ind' + (i < wizardStep ? ' done' : i === wizardStep ? ' active' : '');
+            }
+            document.getElementById('wizardBackBtn').style.opacity = wizardStep === 1 ? '0.3' : '1';
+            document.getElementById('wizardNextBtn').textContent = wizardStep === WIZARD_STEPS ? 'Done' : 'Next →';
+
+            const content = document.getElementById('wizardStepContent');
+            if (wizardStep === 1) content.innerHTML = wizardStep1HTML();
+            else if (wizardStep === 2) content.innerHTML = wizardStep2HTML();
+            else if (wizardStep === 3) content.innerHTML = wizardStep3HTML();
+            else if (wizardStep === 4) content.innerHTML = wizardStep4HTML();
+            else if (wizardStep === 5) {
+                content.innerHTML = wizardStep5HTML();
+            }
+        }
+
+        function collectWizardStepData() {
+            if (wizardStep === 1) {
+                wizardDraft.setup.team1 = document.getElementById('wTeam1')?.value || '';
+                wizardDraft.setup.team2 = document.getElementById('wTeam2')?.value || '';
+                wizardDraft.setup.date = document.getElementById('wDate')?.value || '';
+                wizardDraft.setup.competition = document.getElementById('wCompetition')?.value || '';
+                wizardDraft.setup.halfLength = parseInt(document.getElementById('wHalfLength')?.value) || 30;
+            } else if (wizardStep === 2) {
+                ['our','opp'].forEach(side => {
+                    document.querySelectorAll('.wrost-' + side).forEach((inp, i) => {
+                        if (wizardDraft.rosters[side][i]) wizardDraft.rosters[side][i].name = inp.value.trim();
+                    });
+                });
+            } else if (wizardStep === 3) {
+                wizardDraft.scores = collectScoreRows();
+            } else if (wizardStep === 4) {
+                ['our1stWon','our1stLost','opp1stWon','opp1stLost',
+                 'our2ndWon','our2ndLost','opp2ndWon','opp2ndLost'].forEach(k => {
+                    wizardDraft.kickouts[k] = parseInt(document.getElementById('wko_' + k)?.value) || 0;
+                });
+                ['shots','attacks','fouls','kickouts'].forEach(k => {
+                    const el = document.getElementById('wtog_' + k);
+                    if (el) wizardDraft.toggles[k] = el.checked;
+                });
+            }
+        }
+
+        // ---- Step 1: Setup ----
+        function wizardStep1HTML() {
+            const s = wizardDraft.setup;
+            return `
+            <h3 style="margin:0 0 15px 0;">Match Setup</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div class="form-group"><label>Our Team Name</label>
+                    <input id="wTeam1" type="text" value="${escHtml(s.team1)}" placeholder="Our Team"></div>
+                <div class="form-group"><label>Opposition Name</label>
+                    <input id="wTeam2" type="text" value="${escHtml(s.team2)}" placeholder="Opposition"></div>
+                <div class="form-group"><label>Date</label>
+                    <input id="wDate" type="date" value="${s.date}"></div>
+                <div class="form-group"><label>Competition</label>
+                    <input id="wCompetition" type="text" value="${escHtml(s.competition)}" placeholder="e.g. County League"></div>
+                <div class="form-group"><label>Half Length (minutes)</label>
+                    <input id="wHalfLength" type="number" value="${s.halfLength}" min="20" max="45" style="max-width:120px;"></div>
+            </div>`;
+        }
+
+        // ---- Step 2: Rosters ----
+        function wizardStep2HTML() {
+            const renderCol = (side, label, colour) => {
+                const rows = wizardDraft.rosters[side].map((p,i) => `
+                    <div class="wizard-roster-row">
+                        <span class="wizard-roster-num">${p.num}</span>
+                        <input class="wizard-roster-name wrost-${side}" type="text" value="${escHtml(p.name)}" placeholder="Name (optional)">
+                    </div>`).join('');
+                return `<div class="wizard-roster-col">
+                    <h4 style="color:${colour};">${label}</h4>${rows}</div>`;
+            };
+            return `
+            <h3 style="margin:0 0 6px 0;">Player Rosters <span style="font-size:12px;color:#999;font-weight:normal;">(optional — numbers used if blank)</span></h3>
+            <div class="wizard-roster-grid">${renderCol('our','Our Team','#1565C0')}${renderCol('opp','Opposition','#c62828')}</div>`;
+        }
+
+        // ---- Step 3: Scores ----
+        function wizardStep3HTML() {
+            const scores = wizardDraft.scores.length ? wizardDraft.scores : [{}];
+            const rows = scores.map((_,i) => wizardScoreRowHTML(i)).join('');
+            return `
+            <h3 style="margin:0 0 8px 0;">Score Timeline</h3>
+            <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                <button class="control-btn primary" onclick="addWizardScoreRow()" style="flex:0 0 auto; padding:6px 14px; font-size:12px;">+ Add Row</button>
+                <button class="control-btn" onclick="document.getElementById('wizardScoreImport').click()" style="flex:0 0 auto; padding:6px 14px; font-size:12px; background:#607D8B;">📂 Import CSV</button>
+                <button class="control-btn" onclick="downloadWizardTemplate()" style="flex:0 0 auto; padding:6px 14px; font-size:12px; background:#607D8B;">⬇️ Template</button>
+            </div>
+            <div style="overflow-x:auto; max-height:340px; overflow-y:auto;">
+            <table class="wizard-score-table" id="wizardScoreTable">
+                <thead><tr>
+                    <th style="width:70px;">Time</th>
+                    <th style="width:60px;">Team</th>
+                    <th style="width:55px;">Player</th>
+                    <th>Score Type</th>
+                    <th style="width:28px;"></th>
+                </tr></thead>
+                <tbody id="wizardScoreBody">${rows}</tbody>
+            </table>
+            </div>
+            <p style="font-size:11px; color:#999; margin-top:8px;">Enter times as MM:SS · Tab between cells · Rows auto-sort on review</p>`;
+        }
+
+        function wizardScoreRowHTML(i) {
+            const sc = wizardDraft.scores[i] || {};
+            const team = sc.team || 'OUR';
+            const isOpp = team === 'OPP';
+            const typeOpts = WIZARD_SCORE_TYPES.map(t =>
+                `<option value="${t}" ${sc.type === t ? 'selected' : ''}>${t}</option>`).join('');
+            return `<tr class="wscore-row">
+                <td><input class="wscore-time" type="text" value="${sc.time||''}" placeholder="MM:SS" maxlength="5" onkeyup="wizardTimeFormat(this)"></td>
+                <td><button class="wscore-team-btn${isOpp?' opp':''}" onclick="toggleWizardTeamBtn(this)">${team}</button></td>
+                <td><input class="wscore-player" type="text" value="${sc.player||''}" placeholder="#" maxlength="3"></td>
+                <td><select class="wscore-type"><option value="">—</option>${typeOpts}</select></td>
+                <td><button class="wdel-btn" onclick="this.closest('tr').remove()">×</button></td>
+            </tr>`;
+        }
+
+        function addWizardScoreRow() {
+            const tbody = document.getElementById('wizardScoreBody');
+            if (!tbody) return;
+            const tr = document.createElement('tr');
+            tr.className = 'wscore-row';
+            tr.innerHTML = wizardScoreRowHTML(999).replace(/<tr[^>]*>/,'').replace(/<\/tr>/,'');
+            tbody.appendChild(tr);
+            tr.querySelector('.wscore-time')?.focus();
+        }
+
+        function toggleWizardTeamBtn(btn) {
+            const isOpp = btn.textContent.trim() === 'OUR';
+            btn.textContent = isOpp ? 'OPP' : 'OUR';
+            btn.className = 'wscore-team-btn' + (isOpp ? ' opp' : '');
+        }
+
+        function wizardTimeFormat(inp) {
+            let v = inp.value.replace(/[^0-9]/g,'');
+            if (v.length > 2) v = v.slice(0,2) + ':' + v.slice(2,4);
+            inp.value = v;
+        }
+
+        function collectScoreRows() {
+            const rows = document.querySelectorAll('#wizardScoreBody .wscore-row');
+            const scores = [];
+            rows.forEach(row => {
+                const time = row.querySelector('.wscore-time')?.value?.trim();
+                const teamBtn = row.querySelector('.wscore-team-btn');
+                const team = teamBtn?.textContent?.trim() || 'OUR';
+                const player = row.querySelector('.wscore-player')?.value?.trim() || '';
+                const type = row.querySelector('.wscore-type')?.value || '';
+                if (time && type) scores.push({ time, team, player, type });
+            });
+            return scores;
+        }
+
+        function downloadWizardTemplate() {
+            const csv = 'Time,Team,Player,Type\n05:22,OUR,14,Point from Play\n09:41,OPP,9,Goal\n14:03,OUR,7,Point from Free\n21:18,OPP,11,2 Pointer\n';
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'wizard_scores_template.csv';
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
+
+        function importWizardScoreCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const lines = e.target.result.trim().split('\n').filter(l => l.trim());
+                // Skip header row if it contains non-numeric first token
+                const dataLines = lines.filter(l => !/^[a-zA-Z]/.test(l.trim().split(/[,\t]/)[0]));
+                const scores = [];
+                const errors = [];
+                dataLines.forEach((line, idx) => {
+                    const parts = line.split(/[,\t]/).map(p => p.trim().replace(/^"|"$/g,''));
+                    const [time, team, player, type] = parts;
+                    const validTypes = WIZARD_SCORE_TYPES;
+                    const normType = validTypes.find(t => t.toLowerCase() === (type||'').toLowerCase());
+                    const normTeam = (team||'').toUpperCase() === 'OPP' ? 'OPP' : 'OUR';
+                    if (!time || !normType) { errors.push('Row ' + (idx+1) + ': missing time or type'); return; }
+                    scores.push({ time, team: normTeam, player: player||'', type: normType });
+                });
+                if (errors.length) alert('Import warnings:\n' + errors.join('\n'));
+                wizardDraft.scores = scores;
+                // Re-render step 3
+                document.getElementById('wizardStepContent').innerHTML = wizardStep3HTML();
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // ---- Step 4: Kickouts ----
+        function wizardStep4HTML() {
+            const k = wizardDraft.kickouts;
+            const t = wizardDraft.toggles;
+            const koRow = (label, key) => `
+                <div class="wizard-ko-row">
+                    <span>${label}</span>
+                    <input id="wko_${key}" type="number" min="0" value="${k[key]||0}">
+                </div>`;
+            return `
+            <h3 style="margin:0 0 8px 0;">Kickout Totals <span style="font-size:12px;color:#999;font-weight:normal;">(optional)</span></h3>
+            <p style="font-size:12px; color:#888; margin-bottom:14px;">These help estimate kickout outcomes between scores. Skip if unknown.</p>
+            <div class="wizard-ko-grid">
+                <div class="wizard-ko-half">
+                    <h4>1st Half</h4>
+                    ${koRow('Our KO Won','our1stWon')}${koRow('Our KO Lost','our1stLost')}
+                    ${koRow('Opp KO Won','opp1stWon')}${koRow('Opp KO Lost','opp1stLost')}
+                </div>
+                <div class="wizard-ko-half">
+                    <h4>2nd Half</h4>
+                    ${koRow('Our KO Won','our2ndWon')}${koRow('Our KO Lost','our2ndLost')}
+                    ${koRow('Opp KO Won','opp2ndWon')}${koRow('Opp KO Lost','opp2ndLost')}
+                </div>
+            </div>
+            <h3 style="margin:18px 0 10px 0;">What to infer</h3>
+            <div style="display:flex; flex-direction:column; gap:8px; font-size:13px;">
+                ${['shots','attacks','fouls','kickouts'].map(k2 => `
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                    <input type="checkbox" id="wtog_${k2}" ${t[k2]?'checked':''}>
+                    ${{shots:'🔶 Shot events (before every score)',attacks:'🔶 Attack events (before play/goal scores)',
+                       fouls:'🔶 Foul Won events (before every free)',kickouts:'❓ Kickout events (estimated between scores)'}[k2]}
+                </label>`).join('')}
+            </div>`;
+        }
+
+        // ---- Step 5: Review ----
+        function wizardStep5HTML() {
+            collectWizardStepData();
+            const preview = wizardInferencePreview();
+            const gaps = wizardFindGaps();
+            const gapHTML = gaps.length ? gaps.map(g =>
+                `<div class="wizard-warning">⚠️ Gap of ${g.mins} min (${g.from}–${g.to}) — possible unrecorded scores</div>`).join('') : '';
+            const rows = Object.entries(preview).map(([label, {count, icon, source}]) =>
+                count > 0 ? `<div class="wizard-inference-row">
+                    <span>${icon} ${label}</span>
+                    <span style="font-weight:bold;">${count}</span>
+                </div>` : '').join('');
+            const total = Object.values(preview).reduce((s,v) => s + v.count, 0);
+            const scoreCount = wizardDraft.scores.length;
+            const existingNote = events.length > 0
+                ? `<div class="wizard-warning" style="margin-bottom:10px;">⚠️ ${events.length} existing events will be merged with wizard events and sorted by time.</div>` : '';
+            return `
+            <h3 style="margin:0 0 12px 0;">Review & Generate</h3>
+            ${existingNote}
+            <div class="wizard-inference-preview">
+                <div style="font-size:12px; color:#888; margin-bottom:8px;">From ${scoreCount} score${scoreCount!==1?'s':''}, the wizard will generate:</div>
+                ${rows}
+                <div class="wizard-inference-row wizard-inference-total">
+                    <span>Total events</span><span>${total}</span>
+                </div>
+            </div>
+            ${gapHTML}
+            <button class="control-btn primary" onclick="generateWizardEvents()" style="width:100%; margin-top:12px; padding:14px; font-size:15px;">✅ Generate Events</button>`;
+        }
+
+        function wizardInferencePreview() {
+            const { scores, toggles } = wizardDraft;
+            let shotCount=0, attackCount=0, foulCount=0, koCount=0;
+            const halfSecs = wizardDraft.setup.halfLength * 60;
+            scores.forEach((sc, i) => {
+                const isPlay = ['Goal','Point from Play','2 Pointer'].includes(sc.type);
+                const isFree = sc.type === 'Point from Free';
+                if (toggles.shots) shotCount++;
+                if (toggles.attacks && isPlay) attackCount++;
+                if (toggles.fouls && isFree) foulCount++;
+                if (toggles.kickouts && i > 0) {
+                    const prevSecs = wizardTimeToSecs(scores[i-1].time);
+                    const thisSecs = wizardTimeToSecs(sc.time);
+                    const crossesHalf = prevSecs < halfSecs && thisSecs >= halfSecs;
+                    koCount += crossesHalf ? 2 : 1;
+                }
+            });
+            return {
+                'Score events (from your input)':  { count: scores.length, icon: '✅', source: 'manual' },
+                'Shot events (inferred)':          { count: shotCount,     icon: '🔶', source: 'inferred' },
+                'Attack events (inferred)':        { count: attackCount,   icon: '🔶', source: 'inferred' },
+                'Foul Won events (inferred)':      { count: foulCount,     icon: '🔶', source: 'inferred' },
+                'Kickout events (estimated)':      { count: koCount,       icon: '❓', source: 'estimated' },
+            };
+        }
+
+        function wizardFindGaps() {
+            const sorted = [...wizardDraft.scores].sort((a,b) => wizardTimeToSecs(a.time) - wizardTimeToSecs(b.time));
+            const gaps = [];
+            const halfSecs = wizardDraft.setup.halfLength * 60;
+            for (let i=1; i<sorted.length; i++) {
+                const a = wizardTimeToSecs(sorted[i-1].time);
+                const b = wizardTimeToSecs(sorted[i].time);
+                const gap = b - a;
+                if (gap > 360 && !(a < halfSecs && b >= halfSecs)) { // >6 min, not crossing half
+                    gaps.push({ from: sorted[i-1].time, to: sorted[i].time, mins: Math.round(gap/60) });
+                }
+            }
+            return gaps;
+        }
+
+        // ---- Inference Engine ----
+        function runWizardInference() {
+            const { scores, toggles, setup, rosters } = wizardDraft;
+            const halfSecs = setup.halfLength * 60;
+            const sorted = [...scores].sort((a,b) => wizardTimeToSecs(a.time) - wizardTimeToSecs(b.time));
+            const generated = [];
+
+            // Build a name lookup from rosters
+            const nameLookup = {};
+            rosters.our.forEach(p => { if (p.name) nameLookup['OUR ' + p.num] = p.name; });
+            rosters.opp.forEach(p => { if (p.name) nameLookup['OPP ' + p.num] = p.name; });
+
+            const getPeriod = secs => secs < halfSecs ? '1st Half Started' : '2nd Half Started';
+
+            sorted.forEach((sc, idx) => {
+                const scoreSecs = wizardTimeToSecs(sc.time);
+                const prevSecs = idx > 0 ? wizardTimeToSecs(sorted[idx-1].time) : (scoreSecs < halfSecs ? 0 : halfSecs);
+                const period = getPeriod(scoreSecs);
+                const isPlay = ['Goal','Point from Play','2 Pointer'].includes(sc.type);
+                const isFree = sc.type === 'Point from Free';
+                const category = sc.player ? (sc.team + ' ' + sc.player) : 'Team Event';
+
+                // Estimated kickout between scores
+                if (toggles.kickouts && idx > 0) {
+                    const prevSc = sorted[idx-1];
+                    const prevScoreSecs = wizardTimeToSecs(prevSc.time);
+                    const prevPeriod = getPeriod(prevScoreSecs);
+                    const crossesHalf = prevScoreSecs < halfSecs && scoreSecs >= halfSecs;
+
+                    if (crossesHalf) {
+                        // KO after first half score (at end of half)
+                        const koTime1 = Math.min(prevScoreSecs + 30, halfSecs - 10);
+                        generated.push(makeKOEvent(prevSc.team, 'OPP', koTime1, prevPeriod, 'estimated'));
+                        // KO at start of second half
+                        const koTime2 = halfSecs + 30;
+                        generated.push(makeKOEvent(sc.team === 'OUR' ? 'OPP' : 'OUR', sc.team, koTime2, '2nd Half Started', 'estimated'));
+                    } else {
+                        const koTime = Math.min(prevScoreSecs + 30, scoreSecs - 25);
+                        generated.push(makeKOEvent(prevSc.team, sc.team, koTime, prevPeriod, 'estimated'));
+                    }
+                }
+
+                // Foul won (before free)
+                if (isFree && toggles.fouls) {
+                    const t = Math.max(scoreSecs - 10, prevSecs + 2);
+                    generated.push({ timestamp: new Date().toISOString(), time: wizardSecsToTime(t), timeApprox: true,
+                        period, type: sc.team, category: 'Team Event', descriptors: 'Foul Won', source: 'inferred' });
+                }
+
+                // Attack (before play/goal)
+                if (isPlay && toggles.attacks) {
+                    const t = Math.max(scoreSecs - 15, prevSecs + 2);
+                    generated.push({ timestamp: new Date().toISOString(), time: wizardSecsToTime(t), timeApprox: true,
+                        period, type: sc.team, category: 'Team Event', descriptors: 'Attack', source: 'inferred' });
+                }
+
+                // Shot (before every score)
+                if (toggles.shots) {
+                    const t = Math.max(scoreSecs - 2, prevSecs + 1);
+                    generated.push({ timestamp: new Date().toISOString(), time: wizardSecsToTime(t), timeApprox: true,
+                        period, type: sc.team, category, descriptors: 'Touch, Shot', source: 'inferred' });
+                }
+
+                // The score itself (confirmed)
+                generated.push({ timestamp: new Date().toISOString(), time: sc.time, timeApprox: false,
+                    period, type: sc.team, category, descriptors: 'Touch, ' + sc.type, source: 'manual' });
+            });
+
+            // Sort by time
+            generated.sort((a,b) => wizardTimeToSecs(a.time) - wizardTimeToSecs(b.time));
+            return generated;
+        }
+
+        function makeKOEvent(kickingTeam, nextScoringTeam, timeSecs, period, source) {
+            // Determine KO descriptor from perspective of OUR/OPP absolute naming
+            let desc;
+            if (kickingTeam === 'OUR') {
+                desc = nextScoringTeam === 'OUR' ? 'Own KO Won' : 'Own KO Lost';
+            } else {
+                desc = nextScoringTeam === 'OPP' ? 'Opp KO Won' : 'Opp KO Lost';
+            }
+            return { timestamp: new Date().toISOString(), time: wizardSecsToTime(Math.max(timeSecs, 0)),
+                timeApprox: true, period, type: kickingTeam, category: 'Team Event', descriptors: desc, source };
+        }
+
+        function generateWizardEvents() {
+            if (wizardDraft.scores.length === 0) {
+                alert('No scores entered. Add at least one score in Step 3.');
+                return;
+            }
+
+            // Apply match setup (team names, half length)
+            if (wizardDraft.setup.team1) team1Name = wizardDraft.setup.team1;
+            if (wizardDraft.setup.team2) team2Name = wizardDraft.setup.team2;
+
+            // Apply rosters to playerNames
+            wizardDraft.rosters.our.forEach(p => { if (p.name) playerNames['OUR ' + p.num] = p.name; });
+            wizardDraft.rosters.opp.forEach(p => { if (p.name) playerNames['OPP ' + p.num] = p.name; });
+
+            const newEvents = runWizardInference();
+
+            // Merge with existing events, sort by time
+            events = [...events, ...newEvents].sort((a,b) => wizardTimeToSecs(a.time) - wizardTimeToSecs(b.time));
+
+            saveEvents();
+            updateScoreboard();
+            updateMatrix();
+            recalculatePossession();
+            updateRecentEvents();
+            updatePeriodStatus();
+
+            localStorage.removeItem('wizardDraft');
+            closeWizard();
+            alert('✅ ' + newEvents.length + ' events generated from ' + wizardDraft.scores.length + ' scores.\n\nSwitch to Post-Match mode and load the video to begin tagging.');
+        }
+
+        function escHtml(str) {
+            return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
         }
 
         function toggleDarkMode() {
@@ -8359,16 +9093,18 @@
                 // Check if this event is being edited
                 const editingClass = editingEventIndex === actualIndex ? ' editing' : '';
                 const isSelected = selectedEventIndices.has(actualIndex);
+                const sourceClass = event.source === 'inferred' ? ' inferred' : event.source === 'estimated' ? ' estimated' : '';
+                const timeDisplay = event.timeApprox ? event.time + '~' : event.time;
 
                 html += `
-                    <div class="recent-event-item${editingClass}">
+                    <div class="recent-event-item${editingClass}${sourceClass}">
                         ${gameMode === 'post-match' ? `<input type="checkbox"
                                class="event-checkbox"
                                ${isSelected ? 'checked' : ''}
                                onchange="toggleEventSelection(${actualIndex})"
                                style="margin-right: 8px; cursor: pointer;">` : ''}
                         <div class="recent-event-info">
-                            <span class="recent-event-time">${event.time}${videoTimeStr}</span>
+                            <span class="recent-event-time">${timeDisplay}${videoTimeStr}</span>
                             <span class="recent-event-player">${event.type} ${playerNum}</span>
                             <span class="recent-event-desc">${event.descriptors}${coordsDisplay}</span>
                         </div>
@@ -8380,6 +9116,10 @@
                     </div>
                 `;
             });
+
+            const hasInferred = filteredEvents.some(e => e.source === 'inferred' || e.source === 'estimated');
+            const legendEl = document.getElementById('inferredLegend');
+            if (legendEl) legendEl.className = 'inferred-legend' + (hasInferred ? ' visible' : '');
 
             recentEventsList.innerHTML = html;
             updateSelectedEventCount();
@@ -8461,7 +9201,7 @@
                 return;
             }
 
-            let csv = 'Event#,Timestamp,Game Time,Period,Type,Category,Descriptors,ShotX,ShotY,KickoutX,KickoutY,TurnoverX,TurnoverY,VideoTime\n';
+            let csv = 'Event#,Timestamp,Game Time,Period,Type,Category,Descriptors,ShotX,ShotY,KickoutX,KickoutY,TurnoverX,TurnoverY,VideoTime,Source\n';
             events.forEach((e, i) => {
                 const shotX = e.shotX !== undefined ? e.shotX.toFixed(2) : '';
                 const shotY = e.shotY !== undefined ? e.shotY.toFixed(2) : '';
@@ -8470,10 +9210,11 @@
                 const turnoverX = e.turnoverX !== undefined ? e.turnoverX.toFixed(2) : '';
                 const turnoverY = e.turnoverY !== undefined ? e.turnoverY.toFixed(2) : '';
                 const videoTime = e.videoTime !== undefined ? e.videoTime.toFixed(2) : '';
+                const source = e.source || 'manual';
                 csv += (i + 1) + ',' + e.timestamp + ',' + e.time + ',' + e.period + ',' +
                        e.type + ',' + e.category + ',"' + e.descriptors + '",' +
                        shotX + ',' + shotY + ',' + kickoutX + ',' + kickoutY + ',' +
-                       turnoverX + ',' + turnoverY + ',' + videoTime + '\n';
+                       turnoverX + ',' + turnoverY + ',' + videoTime + ',' + source + '\n';
             });
 
             let blob = new Blob([csv], { type: 'text/csv' });
@@ -9541,6 +10282,32 @@
         }
 
     </script>
+
+    <!-- Match Wizard Modal -->
+    <div id="wizardModal" class="modal">
+        <div class="modal-content wizard-modal-content">
+            <div class="modal-header" style="flex-shrink:0;">
+                <h2>🧙 Match Wizard</h2>
+                <button class="modal-close" onclick="closeWizard()">&times;</button>
+            </div>
+            <div class="wizard-steps" id="wizardSteps">
+                <div class="wizard-step-ind active" id="wsi-1">① Setup</div>
+                <div class="wizard-step-ind" id="wsi-2">② Rosters</div>
+                <div class="wizard-step-ind" id="wsi-3">③ Scores</div>
+                <div class="wizard-step-ind" id="wsi-4">④ Kickouts</div>
+                <div class="wizard-step-ind" id="wsi-5">⑤ Review</div>
+            </div>
+            <div id="wizardStepContent"></div>
+            <div class="wizard-footer" style="flex-shrink:0;">
+                <button class="control-btn" onclick="wizardBack()" id="wizardBackBtn" style="background:#bbb; flex:0 0 80px;">← Back</button>
+                <button class="control-btn" onclick="saveWizardAndClose()" style="background:#607D8B; flex:1;">💾 Save & Close</button>
+                <button class="control-btn primary" onclick="wizardNext()" id="wizardNextBtn" style="flex:0 0 80px;">Next →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden file input for wizard score import -->
+    <input type="file" id="wizardScoreImport" accept=".csv,.tsv,.txt" style="display:none;" onchange="importWizardScoreCSV(event)">
 
     <!-- Share Modal -->
     <div id="shareModal" class="modal">
