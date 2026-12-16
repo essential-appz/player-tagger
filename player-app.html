@@ -3862,13 +3862,14 @@
                 try {
                     const saved = JSON.parse(raw);
                     const d = saved.savedAt ? new Date(saved.savedAt).toLocaleDateString() : 'a previous session';
-                    const hasScores = saved.scores && saved.scores.length > 0;
-                    const msg = hasScores
-                        ? `Resume wizard from ${d}? (${saved.scores.length} score${saved.scores.length !== 1 ? 's' : ''} pending)\n\nCancel to start fresh.`
-                        : `Continue adding scores to ${saved.setup?.team1 || 'match'} from ${d}?\n\nCancel to start fresh.`;
+                    const pending = saved.scores ? saved.scores.filter(sc => !sc.generated) : [];
+                    const teamName = saved.setup?.team1 || 'match';
+                    const msg = pending.length > 0
+                        ? `Resume wizard from ${d}? (${pending.length} score${pending.length !== 1 ? 's' : ''} pending)\n\nCancel to start fresh.`
+                        : `Continue adding scores to ${teamName} from ${d}?\n\nCancel to start fresh.`;
                     if (confirm(msg)) {
                         wizardDraft = saved;
-                        wizardStep = saved.step || 3;
+                        wizardStep = saved.step || 4;
                     } else {
                         wizardDraft = initWizardDraft();
                         wizardStep = 1;
