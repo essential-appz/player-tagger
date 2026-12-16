@@ -3890,6 +3890,8 @@
             if (wizardStep < WIZARD_STEPS) {
                 wizardStep++;
                 renderWizardStep();
+            } else {
+                generateWizardEvents();
             }
         }
 
@@ -4418,7 +4420,7 @@
 
             localStorage.removeItem('wizardDraft');
             closeWizard();
-            alert('✅ ' + newEvents.length + ' events generated from ' + wizardDraft.scores.length + ' scores.\n\nSwitch to Post-Match mode and load the video to begin tagging.');
+            alert('✅ ' + newEvents.length + ' events generated from ' + wizardDraft.scores.length + ' scores.\n\nLoad a video to begin tagging.');
         }
 
         function escHtml(str) {
