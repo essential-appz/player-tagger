@@ -1827,35 +1827,43 @@
             font-size: 12px;
             box-sizing: border-box;
         }
-        .wizard-score-table .wscore-team-btn {
-            width: 100%;
-            padding: 5px 4px;
+        .wscore-team-btn {
+            padding: 6px 10px;
             border: 1px solid #ddd;
             border-radius: 4px;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: bold;
             cursor: pointer;
             background: #e3f2fd;
             color: #1565C0;
         }
-        .wizard-score-table .wscore-team-btn.opp {
+        .wscore-team-btn.opp {
             background: #ffebee;
             color: #c62828;
         }
-        .wizard-score-table .wscore-half-btn {
-            width: 100%;
-            padding: 5px 4px;
+        .wscore-half-btn {
+            padding: 6px 10px;
             border: 1px solid #ddd;
             border-radius: 4px;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: bold;
             cursor: pointer;
             background: #f3e5f5;
             color: #6a1b9a;
         }
-        .wizard-score-table .wscore-half-btn.second {
+        .wscore-half-btn.second {
             background: #e8eaf6;
             color: #283593;
+        }
+        .wizard-score-table .wscore-team-btn {
+            width: 100%;
+            padding: 5px 4px;
+            font-size: 11px;
+        }
+        .wizard-score-table .wscore-half-btn {
+            width: 100%;
+            padding: 5px 4px;
+            font-size: 11px;
         }
         .wizard-score-table .wdel-btn {
             background: none;
@@ -2137,10 +2145,10 @@
         body.dark-mode .wizard-score-table td { border-bottom-color: #333; }
         body.dark-mode .wizard-score-table input,
         body.dark-mode .wizard-score-table select { background: #2e2e32; color: #e2e2e2; border-color: #404044; }
-        body.dark-mode .wizard-score-table .wscore-team-btn { background: #1a2f3a; color: #8ecb9b; border-color: #404044; }
-        body.dark-mode .wizard-score-table .wscore-team-btn.opp { background: #2f1a1a; color: #ff7070; }
-        body.dark-mode .wizard-score-table .wscore-half-btn { background: #2d1a3a; color: #ce93d8; border-color: #404044; }
-        body.dark-mode .wizard-score-table .wscore-half-btn.second { background: #1a1a3a; color: #9fa8da; }
+        body.dark-mode .wscore-team-btn { background: #1a2f3a; color: #8ecb9b; border-color: #404044; }
+        body.dark-mode .wscore-team-btn.opp { background: #2f1a1a; color: #ff7070; }
+        body.dark-mode .wscore-half-btn { background: #2d1a3a; color: #ce93d8; border-color: #404044; }
+        body.dark-mode .wscore-half-btn.second { background: #1a1a3a; color: #9fa8da; }
         body.dark-mode .wizard-inference-preview { background: #2e2e32; }
         body.dark-mode .wizard-inference-row { border-bottom-color: #404044; }
         body.dark-mode .wizard-inference-total { border-top-color: #404044; }
@@ -3216,7 +3224,7 @@
         // Wizard state
         let wizardDraft = null;
         let wizardStep = 1;
-        const WIZARD_STEPS = 5;
+        const WIZARD_STEPS = 4;
 
         // Initialize
         function init() {
@@ -3844,7 +3852,6 @@
                 rosters: { our: Array.from({length:15},(_,i)=>({num:i+1,name:''})),
                             opp: Array.from({length:15},(_,i)=>({num:i+1,name:''})) },
                 scores: [],
-                toggles: { shots:true, attacks:true, fouls:true },
                 savedAt: null
             };
         }
@@ -3893,7 +3900,14 @@
                 wizardStep++;
                 renderWizardStep();
             } else {
-                generateWizardEvents();
+                // Step 4: confirm current score or generate if all done
+                const total = wizardTotalScores();
+                const confirmed = wizardConfirmedCount();
+                if (total > 0 && confirmed >= total) {
+                    generateWizardEvents();
+                } else {
+                    confirmWizardScore();
+                }
             }
         }
 
@@ -3912,16 +3926,20 @@
                 el.className = 'wizard-step-ind' + (i < wizardStep ? ' done' : i === wizardStep ? ' active' : '');
             }
             document.getElementById('wizardBackBtn').style.opacity = wizardStep === 1 ? '0.3' : '1';
-            document.getElementById('wizardNextBtn').textContent = wizardStep === WIZARD_STEPS ? 'Done' : 'Next →';
+            if (wizardStep === WIZARD_STEPS) {
+                const total = wizardTotalScores();
+                const confirmed = wizardConfirmedCount();
+                document.getElementById('wizardNextBtn').textContent =
+                    (total > 0 && confirmed >= total) ? 'Generate ✅' : 'Confirm →';
+            } else {
+                document.getElementById('wizardNextBtn').textContent = 'Next →';
+            }
 
             const content = document.getElementById('wizardStepContent');
             if (wizardStep === 1) content.innerHTML = wizardStep1HTML();
             else if (wizardStep === 2) content.innerHTML = wizardStep2HTML();
-            else if (wizardStep === 3) { content.innerHTML = wizardStep3HTML(); updateWizardScoreCounter(); }
+            else if (wizardStep === 3) content.innerHTML = wizardStep3HTML();
             else if (wizardStep === 4) content.innerHTML = wizardStep4HTML();
-            else if (wizardStep === 5) {
-                content.innerHTML = wizardStep5HTML();
-            }
         }
 
         function collectWizardStepData() {
@@ -3938,7 +3956,6 @@
                     });
                 });
             } else if (wizardStep === 3) {
-                wizardDraft.scores = collectScoreRows();
                 wizardDraft.setup.finalScore = {
                     ourGoals:  document.getElementById('wFinalOurGoals')?.value  || '',
                     ourPoints: document.getElementById('wFinalOurPoints')?.value || '',
@@ -3946,10 +3963,7 @@
                     oppPoints: document.getElementById('wFinalOppPoints')?.value || '',
                 };
             } else if (wizardStep === 4) {
-                ['shots','attacks','fouls'].forEach(k => {
-                    const el = document.getElementById('wtog_' + k);
-                    if (el) wizardDraft.toggles[k] = el.checked;
-                });
+                // No-op — scores confirmed via confirmWizardScore()
             }
         }
 
@@ -3988,436 +4002,212 @@
             <div class="wizard-roster-grid">${renderCol('our','Our Team','#1565C0')}${renderCol('opp','Opposition','#c62828')}</div>`;
         }
 
-        // ---- Step 3: Scores ----
+        // ---- Step 3: Scoreline ----
         function wizardStep3HTML() {
-            const scores = wizardDraft.scores.length ? wizardDraft.scores : [{}];
-            const rows = scores.map((_,i) => wizardScoreRowHTML(i)).join('');
             const fs = wizardDraft.setup.finalScore || {};
             const t1 = escHtml(wizardDraft.setup.team1 || 'OUR');
             const t2 = escHtml(wizardDraft.setup.team2 || 'OPP');
             return `
-            <h3 style="margin:0 0 8px 0;">Score Timeline</h3>
-            <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:4px;">
-                <span style="font-size:12px; color:#888; white-space:nowrap;">Final score:</span>
-                <strong style="font-size:12px; color:#1565C0;">${t1}</strong>
+            <h3 style="margin:0 0 14px 0;">Final Score</h3>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+                <strong style="font-size:13px;color:#1565C0;">${t1}</strong>
                 <input id="wFinalOurGoals" type="number" min="0" max="99" value="${fs.ourGoals||''}" placeholder="0"
-                    style="width:34px; text-align:center; padding:2px 4px; font-size:13px;" oninput="updateWizardScoreCounter()">
-                <span style="font-weight:bold; font-size:14px;">-</span>
+                    style="width:44px;text-align:center;padding:6px 4px;font-size:16px;border:1px solid #ddd;border-radius:4px;" oninput="wizardUpdateScoreTotal()">
+                <span style="font-weight:bold;font-size:18px;">-</span>
                 <input id="wFinalOurPoints" type="number" min="0" max="99" value="${fs.ourPoints||''}" placeholder="0"
-                    style="width:34px; text-align:center; padding:2px 4px; font-size:13px;" oninput="updateWizardScoreCounter()">
-                <span style="font-size:12px; color:#888; margin:0 2px;">v</span>
+                    style="width:44px;text-align:center;padding:6px 4px;font-size:16px;border:1px solid #ddd;border-radius:4px;" oninput="wizardUpdateScoreTotal()">
+                <span style="font-size:14px;color:#888;margin:0 6px;">v</span>
                 <input id="wFinalOppGoals" type="number" min="0" max="99" value="${fs.oppGoals||''}" placeholder="0"
-                    style="width:34px; text-align:center; padding:2px 4px; font-size:13px;" oninput="updateWizardScoreCounter()">
-                <span style="font-weight:bold; font-size:14px;">-</span>
+                    style="width:44px;text-align:center;padding:6px 4px;font-size:16px;border:1px solid #ddd;border-radius:4px;" oninput="wizardUpdateScoreTotal()">
+                <span style="font-weight:bold;font-size:18px;">-</span>
                 <input id="wFinalOppPoints" type="number" min="0" max="99" value="${fs.oppPoints||''}" placeholder="0"
-                    style="width:34px; text-align:center; padding:2px 4px; font-size:13px;" oninput="updateWizardScoreCounter()">
-                <strong style="font-size:12px; color:#c62828;">${t2}</strong>
+                    style="width:44px;text-align:center;padding:6px 4px;font-size:16px;border:1px solid #ddd;border-radius:4px;" oninput="wizardUpdateScoreTotal()">
+                <strong style="font-size:13px;color:#c62828;">${t2}</strong>
             </div>
-            <div id="wizardScoreCounter" style="font-size:12px; min-height:18px; margin-bottom:8px;"></div>
-            <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-                <button class="control-btn primary" onclick="addWizardScoreRow()" style="flex:0 0 auto; padding:6px 14px; font-size:12px;">+ Add Row</button>
-                <button class="control-btn" onclick="document.getElementById('wizardScoreImport').click()" style="flex:0 0 auto; padding:6px 14px; font-size:12px; background:#607D8B;">📂 Import CSV</button>
-                <button class="control-btn" onclick="downloadWizardTemplate()" style="flex:0 0 auto; padding:6px 14px; font-size:12px; background:#607D8B;">⬇️ Template</button>
+            <div id="wScoreTotal" style="font-size:13px;color:#555;"></div>`;
+        }
+
+        function wizardUpdateScoreTotal() {
+            const og = parseInt(document.getElementById('wFinalOurGoals')?.value)||0;
+            const op = parseInt(document.getElementById('wFinalOurPoints')?.value)||0;
+            const ag = parseInt(document.getElementById('wFinalOppGoals')?.value)||0;
+            const ap = parseInt(document.getElementById('wFinalOppPoints')?.value)||0;
+            const total = og+op+ag+ap;
+            const el = document.getElementById('wScoreTotal');
+            if (el) el.textContent = total > 0 ? `${total} score${total!==1?'s':''} to enter in the next step` : '';
+        }
+
+        // ---- Step 4: Enter Scores ----
+        function wizardTotalScores() {
+            const fs = wizardDraft.setup.finalScore || {};
+            return (parseInt(fs.ourGoals)||0)+(parseInt(fs.ourPoints)||0)+
+                   (parseInt(fs.oppGoals)||0)+(parseInt(fs.oppPoints)||0);
+        }
+
+        function wizardConfirmedCount() {
+            return wizardDraft.scores.filter(sc => !sc.generated).length;
+        }
+
+        function wizardStep4HTML() {
+            const total = wizardTotalScores();
+            const confirmed = wizardConfirmedCount();
+            const { setup } = wizardDraft;
+            const t1 = escHtml(setup.team1 || 'OUR');
+            const t2 = escHtml(setup.team2 || 'OPP');
+            if (total === 0) return `<p style="color:#c62828;font-size:13px;">No final score set. Go back to Step 3.</p>`;
+            if (confirmed >= total) {
+                // All done — show summary
+                const pending = wizardDraft.scores.filter(sc => !sc.generated);
+                const scoreList = pending.map(sc => {
+                    const name = sc.team==='OUR'?t1:t2;
+                    return `<div style="font-size:12px;padding:4px 0;border-bottom:1px solid #f5f5f5;">${name}${sc.player?' #'+escHtml(sc.player):''} · ${sc.time||'~'} · ${escHtml(sc.type)}</div>`;
+                }).join('');
+                return `
+                <div style="text-align:center;padding:8px 0 12px;">
+                    <div style="font-size:22px;">✅</div>
+                    <strong>All ${total} scores confirmed</strong>
+                </div>
+                <div style="max-height:180px;overflow-y:auto;border:1px solid #e8e8e8;border-radius:6px;padding:8px 10px;margin-bottom:10px;">${scoreList}</div>
+                <button onclick="undoLastWizardScore()" style="font-size:11px;color:#999;background:none;border:none;cursor:pointer;padding:2px 0;display:block;margin-bottom:4px;">↩ Undo last score</button>`;
+            }
+            const scoreNum = confirmed + 1;
+            const pct = Math.round((confirmed/total)*100);
+            return `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <span style="font-size:12px;color:#888;">Score ${scoreNum} of ${total}</span>
+                <span style="font-size:12px;color:#888;">${confirmed} confirmed</span>
             </div>
-            <div style="overflow-x:auto; max-height:340px; overflow-y:auto;">
-            <table class="wizard-score-table" id="wizardScoreTable">
-                <thead><tr>
-                    <th style="width:68px;">Time (opt)</th>
-                    <th style="width:36px;">Half</th>
-                    <th style="width:52px;">Team</th>
-                    <th style="width:48px;">Player</th>
-                    <th>Score Type</th>
-                    <th style="width:28px;"></th>
-                </tr></thead>
-                <tbody id="wizardScoreBody">${rows}</tbody>
-            </table>
+            <div style="background:#e0e0e0;border-radius:4px;height:5px;margin-bottom:12px;">
+                <div style="background:#2196F3;border-radius:4px;height:5px;width:${pct}%;"></div></div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+                <button class="wscore-team-btn" id="w4TeamBtn" onclick="toggleW4Team()">OUR</button>
+                <input id="w4Player" type="text" placeholder="#" maxlength="3"
+                    style="width:46px;text-align:center;padding:5px;font-size:14px;border:1px solid #ddd;border-radius:4px;">
+                <select id="w4Type" onchange="updateW4Preview()"
+                    style="flex:1;min-width:140px;padding:5px;font-size:13px;border:1px solid #ddd;border-radius:4px;">
+                    <option value="">— Score type —</option>
+                    ${WIZARD_SCORE_TYPES.map(t => `<option value="${t}">${t}</option>`).join('')}
+                </select>
             </div>
-            <p style="font-size:11px; color:#999; margin-top:8px;">Time is optional — leave blank and set Half if unknown · Enter times as MM:SS · Half auto-detects when time is typed</p>`;
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;">
+                <input id="w4Time" type="text" placeholder="MM:SS (optional)" maxlength="5"
+                    oninput="wizardTimeFormat(this); w4AutoHalf(); updateW4Preview();"
+                    style="flex:1;padding:5px;font-size:14px;border:1px solid #ddd;border-radius:4px;">
+                <button class="wscore-half-btn" id="w4HalfBtn" onclick="toggleW4Half()" style="flex:0 0 auto;">1st</button>
+            </div>
+            <div style="border:1px solid #e0e0e0;border-radius:6px;overflow:hidden;margin-bottom:8px;">
+                <div style="padding:5px 10px;background:#f8f8f8;font-size:11px;color:#888;border-bottom:1px solid #e0e0e0;">Inferred events</div>
+                <div id="w4PreviewRows">
+                    <div style="padding:10px;color:#bbb;font-size:12px;text-align:center;">Select a score type to preview</div>
+                </div>
+            </div>
+            ${confirmed>0?`<button onclick="undoLastWizardScore()" style="font-size:11px;color:#999;background:none;border:none;cursor:pointer;padding:2px 0;">↩ Undo last score</button>`:''}`;
         }
 
-        function wizardScoreRowHTML(i) {
-            const sc = wizardDraft.scores[i] || {};
-            const team = sc.team || 'OUR';
-            const isOpp = team === 'OPP';
-            const half = sc.half || '1st';
-            const is2nd = half === '2nd';
-            const isGenerated = sc.generated === true;
-            const typeOpts = WIZARD_SCORE_TYPES.map(t =>
-                `<option value="${t}" ${sc.type === t ? 'selected' : ''}>${t}</option>`).join('');
-            const rowStyle = isGenerated ? ' style="opacity:0.55; background:#f0faf0;"' : '';
-            const actionBtn = isGenerated
-                ? `<span style="color:#2e7d32; font-size:14px; display:block; text-align:center;">✓</span>`
-                : `<button class="wdel-btn" onclick="deleteWizardScoreRow(this)">×</button>`;
-            return `<tr class="wscore-row"${rowStyle}${isGenerated ? ' data-generated="true"' : ''}>
-                <td><input class="wscore-time" type="text" value="${sc.time||''}" placeholder="MM:SS" maxlength="5" oninput="wizardTimeFormat(this)"${isGenerated?' readonly':''}></td>
-                <td><button class="wscore-half-btn${is2nd?' second':''}" onclick="${isGenerated?'':'toggleWizardHalfBtn(this)'}">${half}</button></td>
-                <td><button class="wscore-team-btn${isOpp?' opp':''}" onclick="${isGenerated?'':'toggleWizardTeamBtn(this)'}">${team}</button></td>
-                <td><input class="wscore-player" type="text" value="${sc.player||''}" placeholder="#" maxlength="3"${isGenerated?' readonly':''}></td>
-                <td><select class="wscore-type" onchange="updateWizardScoreCounter()"${isGenerated?' disabled':''}><option value="">—</option>${typeOpts}</select></td>
-                <td>${actionBtn}</td>
-            </tr>`;
-        }
-
-        function addWizardScoreRow() {
-            const tbody = document.getElementById('wizardScoreBody');
-            if (!tbody) return;
-            const tr = document.createElement('tr');
-            tr.className = 'wscore-row';
-            tr.innerHTML = wizardScoreRowHTML(999).replace(/<tr[^>]*>/,'').replace(/<\/tr>/,'');
-            tbody.appendChild(tr);
-            tr.querySelector('.wscore-time')?.focus();
-            updateWizardScoreCounter();
-        }
-
-        function deleteWizardScoreRow(btn) {
-            btn.closest('tr').remove();
-            updateWizardScoreCounter();
-        }
-
-        function toggleWizardTeamBtn(btn) {
+        function toggleW4Team() {
+            const btn = document.getElementById('w4TeamBtn');
+            if (!btn) return;
             const isOpp = btn.textContent.trim() === 'OUR';
             btn.textContent = isOpp ? 'OPP' : 'OUR';
             btn.className = 'wscore-team-btn' + (isOpp ? ' opp' : '');
-            updateWizardScoreCounter();
+            updateW4Preview();
         }
 
-        function toggleWizardHalfBtn(btn) {
+        function toggleW4Half() {
+            const btn = document.getElementById('w4HalfBtn');
+            if (!btn) return;
             const is2nd = btn.textContent.trim() === '1st';
             btn.textContent = is2nd ? '2nd' : '1st';
             btn.className = 'wscore-half-btn' + (is2nd ? ' second' : '');
         }
 
-        function updateWizardScoreCounter() {
-            const el = document.getElementById('wizardScoreCounter');
-            if (!el) return;
-            const ourGEl = document.getElementById('wFinalOurGoals');
-            const ourPEl = document.getElementById('wFinalOurPoints');
-            const oppGEl = document.getElementById('wFinalOppGoals');
-            const oppPEl = document.getElementById('wFinalOppPoints');
-            if (![ourGEl, ourPEl, oppGEl, oppPEl].some(inp => inp && inp.value !== '')) {
-                el.innerHTML = ''; return;
+        function w4AutoHalf() {
+            const timeInp = document.getElementById('w4Time');
+            const halfBtn = document.getElementById('w4HalfBtn');
+            if (!timeInp || !halfBtn) return;
+            if (timeInp.value.length === 5) {
+                const halfSecs = (wizardDraft?.setup?.halfLength || 30) * 60;
+                const is2nd = wizardTimeToSecs(timeInp.value) >= halfSecs;
+                halfBtn.textContent = is2nd ? '2nd' : '1st';
+                halfBtn.className = 'wscore-half-btn' + (is2nd ? ' second' : '');
             }
-            const ourG = parseInt(ourGEl?.value) || 0;
-            const ourP = parseInt(ourPEl?.value) || 0;
-            const oppG = parseInt(oppGEl?.value) || 0;
-            const oppP = parseInt(oppPEl?.value) || 0;
-            const ourTotal = ourG + ourP;
-            const oppTotal = oppG + oppP;
-            const grandTotal = ourTotal + oppTotal;
-            let ourLogged = 0, oppLogged = 0;
-            document.querySelectorAll('#wizardScoreBody .wscore-row').forEach(row => {
-                if (!row.querySelector('.wscore-type')?.value) return;
-                if (row.querySelector('.wscore-team-btn')?.textContent?.trim() === 'OUR') ourLogged++;
-                else oppLogged++;
-            });
-            const totalLogged = ourLogged + oppLogged;
-            const allDone = grandTotal > 0 && totalLogged === grandTotal;
-            const color = allDone ? '#2e7d32' : '#c62828';
-            el.innerHTML = `<span style="color:${color}; font-weight:600;">Logged: OUR ${ourLogged}/${ourTotal} &nbsp;·&nbsp; OPP ${oppLogged}/${oppTotal} &nbsp;·&nbsp; Total ${totalLogged}/${grandTotal}${allDone ? ' ✓' : ''}</span>`;
+        }
+
+        function updateW4Preview() {
+            const rows = document.getElementById('w4PreviewRows');
+            if (!rows) return;
+            const type = document.getElementById('w4Type')?.value;
+            if (!type) {
+                rows.innerHTML = '<div style="padding:10px;color:#bbb;font-size:12px;text-align:center;">Select a score type to preview</div>';
+                return;
+            }
+            const team = document.getElementById('w4TeamBtn')?.textContent?.trim() || 'OUR';
+            const player = document.getElementById('w4Player')?.value?.trim() || '';
+            const time = document.getElementById('w4Time')?.value?.trim() || '';
+            const { setup } = wizardDraft;
+            const sc = { team, player, type, time };
+            const pending = wizardDraft.scores.filter(s => !s.generated);
+            const prevSc = pending.length > 0 ? pending[pending.length - 1] : null;
+            const chain = buildScoreEventChain(sc, prevSc, setup.team1||'OUR', setup.team2||'OPP');
+            rows.innerHTML = chain.map(r =>
+                `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #f5f5f5;font-size:12px;">
+                    <span style="font-size:14px;width:20px;text-align:center;">${r.icon}</span>
+                    <span style="flex:1;">${r.label}</span>
+                    <span style="color:#bbb;font-size:11px;">${r.tag}</span>
+                </div>`).join('');
+        }
+
+        function buildScoreEventChain(sc, prevSc, t1, t2) {
+            const chain = [];
+            const teamName = sc.team === 'OUR' ? t1 : t2;
+            const playerStr = sc.player ? ` #${sc.player}` : '';
+            const isPlay = ['Goal','Point from Play','2 Pointer'].includes(sc.type);
+            const isFree = sc.type === 'Point from Free';
+            if (prevSc) {
+                const koKicker = prevSc.team === 'OUR' ? 'OPP' : 'OUR';
+                const kickerName = koKicker === 'OUR' ? t1 : t2;
+                const desc = koKicker === 'OUR'
+                    ? (sc.team === 'OUR' ? 'Own KO Won' : 'Own KO Lost')
+                    : (sc.team === 'OPP' ? 'Opp KO Won' : 'Opp KO Lost');
+                chain.push({ icon: '⚽', label: `${kickerName} kick out · ${desc}`, tag: 'estimated' });
+            }
+            if (isFree) chain.push({ icon: '🔶', label: `${teamName} · Foul Won`, tag: 'inferred' });
+            if (isPlay) chain.push({ icon: '⚡', label: `${teamName} · Attack`, tag: 'inferred' });
+            chain.push({ icon: '🏃', label: `${teamName}${playerStr} · Shot`, tag: 'inferred' });
+            chain.push({ icon: '✅', label: `${teamName}${playerStr} · ${sc.type}${sc.time?' · '+sc.time:''}`, tag: sc.time?'manual':'estimated' });
+            return chain;
+        }
+
+        function confirmWizardScore() {
+            const type = document.getElementById('w4Type')?.value;
+            if (!type) { alert('Select a score type first.'); return; }
+            const team = document.getElementById('w4TeamBtn')?.textContent?.trim() || 'OUR';
+            const player = document.getElementById('w4Player')?.value?.trim() || '';
+            const time = document.getElementById('w4Time')?.value?.trim() || '';
+            const half = document.getElementById('w4HalfBtn')?.textContent?.trim() || '1st';
+            wizardDraft.scores.push({ time, half, team, player, type });
+            renderWizardStep();
+        }
+
+        function undoLastWizardScore() {
+            const pending = wizardDraft.scores.filter(sc => !sc.generated);
+            if (pending.length > 0) {
+                const last = pending[pending.length - 1];
+                const lastIdx = wizardDraft.scores.lastIndexOf(last);
+                wizardDraft.scores.splice(lastIdx, 1);
+            }
+            renderWizardStep();
         }
 
         function wizardTimeFormat(inp) {
             let v = inp.value.replace(/[^0-9]/g,'');
             if (v.length > 2) v = v.slice(0,2) + ':' + v.slice(2,4);
             inp.value = v;
-            // Auto-detect half when a full MM:SS is entered
-            if (v.length === 5) {
-                const secs = wizardTimeToSecs(v);
-                const halfSecs = (wizardDraft?.setup?.halfLength || 30) * 60;
-                const halfBtn = inp.closest('tr')?.querySelector('.wscore-half-btn');
-                if (halfBtn) {
-                    const is2nd = secs >= halfSecs;
-                    halfBtn.textContent = is2nd ? '2nd' : '1st';
-                    halfBtn.className = 'wscore-half-btn' + (is2nd ? ' second' : '');
-                }
-            }
-        }
-
-        function collectScoreRows() {
-            const rows = document.querySelectorAll('#wizardScoreBody .wscore-row');
-            const scores = [];
-            rows.forEach(row => {
-                const time = row.querySelector('.wscore-time')?.value?.trim() || '';
-                const halfBtn = row.querySelector('.wscore-half-btn');
-                const half = halfBtn?.textContent?.trim() || '1st';
-                const teamBtn = row.querySelector('.wscore-team-btn');
-                const team = teamBtn?.textContent?.trim() || 'OUR';
-                const player = row.querySelector('.wscore-player')?.value?.trim() || '';
-                const type = row.querySelector('.wscore-type')?.value || '';
-                const isGenerated = row.dataset.generated === 'true';
-                if (type || isGenerated) {
-                    const entry = { time, half, team, player, type };
-                    if (isGenerated) entry.generated = true;
-                    scores.push(entry);
-                }
-            });
-            return scores;
-        }
-
-        function downloadWizardTemplate() {
-            // Time is optional — leave blank and set Half if time unknown
-            const csv = [
-                'Time,Half,Team,Player,Type',
-                '05:22,1st,OUR,14,Point from Play',
-                '09:41,1st,OPP,9,Goal',
-                '14:03,1st,OUR,7,Point from Free',
-                ',1st,OPP,11,2 Pointer',       // no time — will be auto-distributed
-                ',2nd,OUR,14,Point from Play',  // no time
-                '37:18,2nd,OPP,9,Goal',
-                ',2nd,OUR,7,Point from Free',
-            ].join('\n') + '\n';
-            const blob = new Blob([csv], { type: 'text/csv' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'wizard_scores_template.csv';
-            a.click();
-            URL.revokeObjectURL(a.href);
-        }
-
-        function importWizardScoreCSV(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const lines = e.target.result.trim().split('\n').filter(l => l.trim());
-                if (lines.length === 0) return;
-
-                // Detect header row by checking if first row contains known column names
-                const firstParts = lines[0].split(/[,\t]/).map(p => p.trim().toLowerCase().replace(/^"|"$/g,''));
-                const knownHeaders = ['time','half','team','player','type'];
-                const hasHeader = firstParts.some(h => knownHeaders.includes(h));
-                const dataLines = hasHeader ? lines.slice(1) : lines;
-
-                // Map column indices from header; fall back to positional defaults
-                let colTime = -1, colHalf = -1, colTeam = -1, colPlayer = -1, colType = -1;
-                if (hasHeader) {
-                    firstParts.forEach((h, i) => {
-                        if (h === 'time') colTime = i;
-                        else if (h === 'half') colHalf = i;
-                        else if (h === 'team') colTeam = i;
-                        else if (h === 'player') colPlayer = i;
-                        else if (h === 'type') colType = i;
-                    });
-                } else {
-                    // Positional guess based on column count
-                    const testParts = (dataLines[0] || '').split(/[,\t]/);
-                    if (testParts.length >= 5) {
-                        colTime=0; colHalf=1; colTeam=2; colPlayer=3; colType=4;
-                    } else if (testParts.length >= 4) {
-                        colTime=0; colTeam=1; colPlayer=2; colType=3;
-                    } else {
-                        colTeam=0; colPlayer=1; colType=2;
-                    }
-                }
-
-                const halfSecs = (wizardDraft?.setup?.halfLength || 30) * 60;
-                const scores = [];
-                const errors = [];
-                dataLines.forEach((line, idx) => {
-                    if (!line.trim()) return;
-                    const parts = line.split(/[,\t]/).map(p => p.trim().replace(/^"|"$/g,''));
-                    const time    = colTime   >= 0 ? (parts[colTime]   || '') : '';
-                    let   half    = colHalf   >= 0 ? (parts[colHalf]   || '').trim() : '';
-                    const teamRaw = colTeam   >= 0 ? (parts[colTeam]   || '') : '';
-                    const player  = colPlayer >= 0 ? (parts[colPlayer] || '') : '';
-                    const typeRaw = colType   >= 0 ? (parts[colType]   || '') : '';
-
-                    const normType = WIZARD_SCORE_TYPES.find(t => t.toLowerCase() === typeRaw.toLowerCase());
-                    if (!normType) { errors.push('Row ' + (idx+1) + ': unrecognised type "' + typeRaw + '"'); return; }
-                    const normTeam = teamRaw.toUpperCase() === 'OPP' ? 'OPP' : 'OUR';
-
-                    // Resolve half: explicit column, infer from time, or default to 1st
-                    if (!['1st','2nd'].includes(half)) {
-                        half = time ? (wizardTimeToSecs(time) >= halfSecs ? '2nd' : '1st') : '1st';
-                    }
-
-                    scores.push({ time, half, team: normTeam, player, type: normType });
-                });
-
-                if (errors.length) alert('Import warnings:\n' + errors.join('\n'));
-                if (scores.length === 0) { alert('No valid rows found in file.'); return; }
-                // Preserve current final score inputs before re-rendering
-                wizardDraft.setup.finalScore = {
-                    ourGoals:  document.getElementById('wFinalOurGoals')?.value  || '',
-                    ourPoints: document.getElementById('wFinalOurPoints')?.value || '',
-                    oppGoals:  document.getElementById('wFinalOppGoals')?.value  || '',
-                    oppPoints: document.getElementById('wFinalOppPoints')?.value || '',
-                };
-                wizardDraft.scores = scores;
-                document.getElementById('wizardStepContent').innerHTML = wizardStep3HTML();
-                updateWizardScoreCounter();
-            };
-            reader.readAsText(file);
-            event.target.value = '';
-        }
-
-        // ---- Step 4: Kickouts ----
-        function wizardStep4HTML() {
-            const { toggles, setup } = wizardDraft;
-            const halfSecs = setup.halfLength * 60;
-            const t1 = escHtml(setup.team1 || 'OUR');
-            const t2 = escHtml(setup.team2 || 'OPP');
-
-            // Build KO list from pending (ungenerated) scores
-            const pending = distributeBlankTimes(wizardDraft.scores.filter(sc => !sc.generated), halfSecs);
-            const sorted = [...pending].sort((a,b) => wizardTimeToSecs(a.time) - wizardTimeToSecs(b.time));
-
-            const koDesc = (kicker, winner) => {
-                if (kicker === 'OUR') return winner === 'OUR' ? 'Own KO Won' : 'Own KO Lost';
-                return winner === 'OPP' ? 'Opp KO Won' : 'Opp KO Lost';
-            };
-
-            const koItems = [];
-            sorted.forEach((sc, idx) => {
-                if (idx === 0) return;
-                const prevSc = sorted[idx - 1];
-                const prevSecs = wizardTimeToSecs(prevSc.time);
-                const scoreSecs = wizardTimeToSecs(sc.time);
-                const crossesHalf = prevSecs < halfSecs && scoreSecs >= halfSecs;
-                const kicker = prevSc.team === 'OUR' ? 'OPP' : 'OUR'; // opponent of scorer kicks out
-                const kickerName = kicker === 'OUR' ? t1 : t2;
-                const prevTeam = prevSc.team === 'OUR' ? t1 : t2;
-                const prevLabel = `${prevTeam}${prevSc.player ? ' #'+escHtml(prevSc.player) : ''} · ${prevSc.time||'~'} · ${escHtml(prevSc.type)}`;
-
-                const itemStyle = 'padding:8px 10px; border-bottom:1px solid #f0f0f0; font-size:13px;';
-                const badge = desc => `<span style="display:inline-block;padding:1px 6px;border-radius:3px;background:#fff3e0;color:#e65100;font-size:11px;font-weight:bold;margin-left:4px;">${desc}</span>`;
-
-                if (crossesHalf) {
-                    const desc1 = koDesc(kicker, sc.team);
-                    koItems.push(`<div style="${itemStyle}">
-                        <div style="color:#888;font-size:11px;margin-bottom:2px;">After ${prevLabel} — end of 1st half</div>
-                        <div>${kickerName} kick out${badge(desc1)}</div>
-                    </div>`);
-                    const kicker2 = sc.team === 'OUR' ? 'OPP' : 'OUR';
-                    const kicker2Name = kicker2 === 'OUR' ? t1 : t2;
-                    const desc2 = koDesc(kicker2, sc.team);
-                    koItems.push(`<div style="${itemStyle}background:#f8f8ff;">
-                        <div style="color:#888;font-size:11px;margin-bottom:2px;">2nd half kick-off</div>
-                        <div>${kicker2Name} kick out${badge(desc2)}</div>
-                    </div>`);
-                } else {
-                    const desc = koDesc(kicker, sc.team);
-                    koItems.push(`<div style="${itemStyle}">
-                        <div style="color:#888;font-size:11px;margin-bottom:2px;">After ${prevLabel}</div>
-                        <div>${kickerName} kick out${badge(desc)}</div>
-                    </div>`);
-                }
-            });
-
-            // KO after the final score (outcome unknown — default: kicker wins)
-            if (sorted.length > 0) {
-                const lastSc = sorted[sorted.length - 1];
-                const kicker = lastSc.team === 'OUR' ? 'OPP' : 'OUR';
-                const kickerName = kicker === 'OUR' ? t1 : t2;
-                const lastTeam = lastSc.team === 'OUR' ? t1 : t2;
-                const lastLabel = `${lastTeam}${lastSc.player ? ' #'+escHtml(lastSc.player) : ''} · ${lastSc.time||'~'} · ${escHtml(lastSc.type)}`;
-                const itemStyle = 'padding:8px 10px; border-bottom:1px solid #f0f0f0; font-size:13px;';
-                const badge = desc => `<span style="display:inline-block;padding:1px 6px;border-radius:3px;background:#fff3e0;color:#e65100;font-size:11px;font-weight:bold;margin-left:4px;">${desc}</span>`;
-                const desc = koDesc(kicker, kicker); // kicker wins by default
-                koItems.push(`<div style="${itemStyle}">
-                    <div style="color:#888;font-size:11px;margin-bottom:2px;">After ${lastLabel}</div>
-                    <div>${kickerName} kick out${badge(desc)}</div>
-                </div>`);
-            }
-
-            const koListHTML = koItems.length
-                ? `<div style="border:1px solid #e0e0e0;border-radius:6px;overflow:hidden;max-height:260px;overflow-y:auto;">${koItems.join('')}</div>`
-                : `<p style="color:#999;font-size:12px;margin:10px 0;">No scores entered yet — add scores in Step 3 to see inferred kickouts.</p>`;
-
-            return `
-            <h3 style="margin:0 0 4px 0;">Inferred Kickouts</h3>
-            <p style="font-size:12px;color:#888;margin:0 0 10px;">One kickout is inferred after each score. Outcome is based on who scores next; last kickout defaults to kicker winning.</p>
-            ${koListHTML}
-            <h3 style="margin:16px 0 10px 0;">What else to infer</h3>
-            <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
-                ${['shots','attacks','fouls'].map(k2 => `
-                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-                    <input type="checkbox" id="wtog_${k2}" ${toggles[k2]?'checked':''}>
-                    ${{shots:'🔶 Shot events (before every score)',attacks:'🔶 Attack events (before play/goal)',
-                       fouls:'🔶 Foul Won events (before every free)'}[k2]}
-                </label>`).join('')}
-            </div>`;
-        }
-
-        // ---- Step 5: Review ----
-        function wizardStep5HTML() {
-            collectWizardStepData();
-            const preview = wizardInferencePreview();
-            const gaps = wizardFindGaps();
-            const gapHTML = gaps.length ? gaps.map(g =>
-                `<div class="wizard-warning">⚠️ Gap of ${g.mins} min (${g.from}–${g.to}) — possible unrecorded scores</div>`).join('') : '';
-            const rows = Object.entries(preview).map(([label, {count, icon, source}]) =>
-                count > 0 ? `<div class="wizard-inference-row">
-                    <span>${icon} ${label}</span>
-                    <span style="font-weight:bold;">${count}</span>
-                </div>` : '').join('');
-            const total = Object.values(preview).reduce((s,v) => s + v.count, 0);
-            const scoreCount = wizardDraft.scores.filter(sc => !sc.generated).length;
-            const existingNote = events.length > 0
-                ? `<div class="wizard-warning" style="margin-bottom:10px;">⚠️ ${events.length} existing events will be merged with wizard events and sorted by time.</div>` : '';
-            return `
-            <h3 style="margin:0 0 12px 0;">Review & Generate</h3>
-            ${existingNote}
-            <div class="wizard-inference-preview">
-                <div style="font-size:12px; color:#888; margin-bottom:8px;">From ${scoreCount} score${scoreCount!==1?'s':''}, the wizard will generate:</div>
-                ${rows}
-                <div class="wizard-inference-row wizard-inference-total">
-                    <span>Total events</span><span>${total}</span>
-                </div>
-            </div>
-            ${gapHTML}
-            <button class="control-btn primary" onclick="generateWizardEvents()" style="width:100%; margin-top:12px; padding:14px; font-size:15px;">✅ Generate Events</button>`;
-        }
-
-        function wizardInferencePreview() {
-            const { toggles } = wizardDraft;
-            const halfSecs = wizardDraft.setup.halfLength * 60;
-            // Only preview ungenerated scores
-            const scores = distributeBlankTimes(wizardDraft.scores.filter(sc => !sc.generated), halfSecs);
-            let shotCount=0, attackCount=0, foulCount=0, koCount=0;
-            scores.forEach((sc, i) => {
-                const isPlay = ['Goal','Point from Play','2 Pointer'].includes(sc.type);
-                const isFree = sc.type === 'Point from Free';
-                if (toggles.shots) shotCount++;
-                if (toggles.attacks && isPlay) attackCount++;
-                if (toggles.fouls && isFree) foulCount++;
-                if (i > 0) {
-                    const prevSecs = wizardTimeToSecs(scores[i-1].time);
-                    const thisSecs = wizardTimeToSecs(sc.time);
-                    const crossesHalf = prevSecs < halfSecs && thisSecs >= halfSecs;
-                    koCount += crossesHalf ? 2 : 1;
-                }
-            });
-            if (scores.length > 0) koCount++; // KO after the final score
-            return {
-                'Score events (from your input)':  { count: scores.length, icon: '✅', source: 'manual' },
-                'Shot events (inferred)':          { count: shotCount,     icon: '🔶', source: 'inferred' },
-                'Attack events (inferred)':        { count: attackCount,   icon: '🔶', source: 'inferred' },
-                'Foul Won events (inferred)':      { count: foulCount,     icon: '🔶', source: 'inferred' },
-                'Kickout events (estimated)':      { count: koCount,       icon: '❓', source: 'estimated' },
-            };
-        }
-
-        function wizardFindGaps() {
-            // Only compare scores that have an explicit time
-            const sorted = wizardDraft.scores.filter(s => s.time)
-                .sort((a,b) => wizardTimeToSecs(a.time) - wizardTimeToSecs(b.time));
-            const gaps = [];
-            const halfSecs = wizardDraft.setup.halfLength * 60;
-            for (let i=1; i<sorted.length; i++) {
-                const a = wizardTimeToSecs(sorted[i-1].time);
-                const b = wizardTimeToSecs(sorted[i].time);
-                const gap = b - a;
-                if (gap > 360 && !(a < halfSecs && b >= halfSecs)) { // >6 min, not crossing half
-                    gaps.push({ from: sorted[i-1].time, to: sorted[i].time, mins: Math.round(gap/60) });
-                }
-            }
-            return gaps;
         }
 
         // ---- Inference Engine ----
         function runWizardInference() {
-            const { toggles, setup, rosters } = wizardDraft;
+            const { setup, rosters } = wizardDraft;
             const halfSecs = setup.halfLength * 60;
             // Deep-copy ungenerated scores and distribute blank times before sorting
             const scores = distributeBlankTimes(wizardDraft.scores.filter(sc => !sc.generated), halfSecs);
@@ -4455,21 +4245,21 @@
                 }
 
                 // Foul won (before free)
-                if (isFree && toggles.fouls) {
+                if (isFree) {
                     const t = Math.max(scoreSecs - 10, prevSecs + 2);
                     generated.push({ timestamp: new Date().toISOString(), time: wizardSecsToTime(t), timeApprox: true,
                         period, type: sc.team, category: 'Team Event', descriptors: 'Foul Won', source: 'inferred' });
                 }
 
                 // Attack (before play/goal)
-                if (isPlay && toggles.attacks) {
+                if (isPlay) {
                     const t = Math.max(scoreSecs - 15, prevSecs + 2);
                     generated.push({ timestamp: new Date().toISOString(), time: wizardSecsToTime(t), timeApprox: true,
                         period, type: sc.team, category: 'Team Event', descriptors: 'Attack', source: 'inferred' });
                 }
 
                 // Shot (before every score)
-                if (toggles.shots) {
+                {
                     const t = Math.max(scoreSecs - 2, prevSecs + 1);
                     generated.push({ timestamp: new Date().toISOString(), time: wizardSecsToTime(t), timeApprox: true,
                         period, type: sc.team, category, descriptors: 'Touch, Shot', source: 'inferred' });
@@ -4528,8 +4318,9 @@
         }
 
         function generateWizardEvents() {
-            if (wizardDraft.scores.length === 0) {
-                alert('No scores entered. Add at least one score in Step 3.');
+            const ungenerated = wizardDraft.scores.filter(sc => !sc.generated);
+            if (ungenerated.length === 0) {
+                alert('No confirmed scores to generate. Add scores in Step 4.');
                 return;
             }
 
@@ -4557,7 +4348,7 @@
             // Mark processed scores as generated (kept for display) and save draft for future additions
             const scoreCount = wizardDraft.scores.filter(sc => !sc.generated).length;
             wizardDraft.scores.forEach(sc => { sc.generated = true; });
-            wizardDraft.step = 3;
+            wizardDraft.step = 4;
             wizardDraft.savedAt = new Date().toISOString();
             localStorage.setItem('wizardDraft', JSON.stringify(wizardDraft));
             closeWizard();
@@ -10559,9 +10350,8 @@
             <div class="wizard-steps" id="wizardSteps">
                 <div class="wizard-step-ind active" id="wsi-1">① Setup</div>
                 <div class="wizard-step-ind" id="wsi-2">② Rosters</div>
-                <div class="wizard-step-ind" id="wsi-3">③ Scores</div>
-                <div class="wizard-step-ind" id="wsi-4">④ Kickouts</div>
-                <div class="wizard-step-ind" id="wsi-5">⑤ Review</div>
+                <div class="wizard-step-ind" id="wsi-3">③ Scoreline</div>
+                <div class="wizard-step-ind" id="wsi-4">④ Enter Scores</div>
             </div>
             <div id="wizardStepContent"></div>
             <div class="wizard-footer" style="flex-shrink:0;">
@@ -10572,8 +10362,6 @@
         </div>
     </div>
 
-    <!-- Hidden file input for wizard score import -->
-    <input type="file" id="wizardScoreImport" accept=".csv,.tsv,.txt" style="display:none;" onchange="importWizardScoreCSV(event)">
 
     <!-- Share Modal -->
     <div id="shareModal" class="modal">
