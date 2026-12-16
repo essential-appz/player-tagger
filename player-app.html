@@ -4047,15 +4047,20 @@
             const isOpp = team === 'OPP';
             const half = sc.half || '1st';
             const is2nd = half === '2nd';
+            const isGenerated = sc.generated === true;
             const typeOpts = WIZARD_SCORE_TYPES.map(t =>
                 `<option value="${t}" ${sc.type === t ? 'selected' : ''}>${t}</option>`).join('');
-            return `<tr class="wscore-row">
-                <td><input class="wscore-time" type="text" value="${sc.time||''}" placeholder="MM:SS" maxlength="5" oninput="wizardTimeFormat(this)"></td>
-                <td><button class="wscore-half-btn${is2nd?' second':''}" onclick="toggleWizardHalfBtn(this)">${half}</button></td>
-                <td><button class="wscore-team-btn${isOpp?' opp':''}" onclick="toggleWizardTeamBtn(this)">${team}</button></td>
-                <td><input class="wscore-player" type="text" value="${sc.player||''}" placeholder="#" maxlength="3"></td>
-                <td><select class="wscore-type" onchange="updateWizardScoreCounter()"><option value="">—</option>${typeOpts}</select></td>
-                <td><button class="wdel-btn" onclick="deleteWizardScoreRow(this)">×</button></td>
+            const rowStyle = isGenerated ? ' style="opacity:0.55; background:#f0faf0;"' : '';
+            const actionBtn = isGenerated
+                ? `<span style="color:#2e7d32; font-size:14px; display:block; text-align:center;">✓</span>`
+                : `<button class="wdel-btn" onclick="deleteWizardScoreRow(this)">×</button>`;
+            return `<tr class="wscore-row"${rowStyle}${isGenerated ? ' data-generated="true"' : ''}>
+                <td><input class="wscore-time" type="text" value="${sc.time||''}" placeholder="MM:SS" maxlength="5" oninput="wizardTimeFormat(this)"${isGenerated?' readonly':''}></td>
+                <td><button class="wscore-half-btn${is2nd?' second':''}" onclick="${isGenerated?'':'toggleWizardHalfBtn(this)'}">${half}</button></td>
+                <td><button class="wscore-team-btn${isOpp?' opp':''}" onclick="${isGenerated?'':'toggleWizardTeamBtn(this)'}">${team}</button></td>
+                <td><input class="wscore-player" type="text" value="${sc.player||''}" placeholder="#" maxlength="3"${isGenerated?' readonly':''}></td>
+                <td><select class="wscore-type" onchange="updateWizardScoreCounter()"${isGenerated?' disabled':''}><option value="">—</option>${typeOpts}</select></td>
+                <td>${actionBtn}</td>
             </tr>`;
         }
 
@@ -4145,7 +4150,12 @@
                 const team = teamBtn?.textContent?.trim() || 'OUR';
                 const player = row.querySelector('.wscore-player')?.value?.trim() || '';
                 const type = row.querySelector('.wscore-type')?.value || '';
-                if (type) scores.push({ time, half, team, player, type });
+                const isGenerated = row.dataset.generated === 'true';
+                if (type || isGenerated) {
+                    const entry = { time, half, team, player, type };
+                    if (isGenerated) entry.generated = true;
+                    scores.push(entry);
+                }
             });
             return scores;
         }
@@ -4315,8 +4325,8 @@
         function wizardInferencePreview() {
             const { toggles } = wizardDraft;
             const halfSecs = wizardDraft.setup.halfLength * 60;
-            // Apply time distribution so blank-time scores are properly accounted for
-            const scores = distributeBlankTimes(wizardDraft.scores, halfSecs);
+            // Only preview ungenerated scores
+            const scores = distributeBlankTimes(wizardDraft.scores.filter(sc => !sc.generated), halfSecs);
             let shotCount=0, attackCount=0, foulCount=0, koCount=0;
             scores.forEach((sc, i) => {
                 const isPlay = ['Goal','Point from Play','2 Pointer'].includes(sc.type);
@@ -4361,8 +4371,8 @@
         function runWizardInference() {
             const { toggles, setup, rosters } = wizardDraft;
             const halfSecs = setup.halfLength * 60;
-            // Deep-copy and distribute blank times before sorting
-            const scores = distributeBlankTimes(wizardDraft.scores, halfSecs);
+            // Deep-copy ungenerated scores and distribute blank times before sorting
+            const scores = distributeBlankTimes(wizardDraft.scores.filter(sc => !sc.generated), halfSecs);
             const sorted = [...scores].sort((a,b) => wizardTimeToSecs(a.time) - wizardTimeToSecs(b.time));
             const generated = [];
 
@@ -4488,9 +4498,9 @@
             updateRecentEvents();
             updatePeriodStatus();
 
-            // Keep draft for continued use — clear processed scores but retain setup/rosters/kickouts
-            const scoreCount = wizardDraft.scores.length;
-            wizardDraft.scores = [];
+            // Mark processed scores as generated (kept for display) and save draft for future additions
+            const scoreCount = wizardDraft.scores.filter(sc => !sc.generated).length;
+            wizardDraft.scores.forEach(sc => { sc.generated = true; });
             wizardDraft.step = 3;
             wizardDraft.savedAt = new Date().toISOString();
             localStorage.setItem('wizardDraft', JSON.stringify(wizardDraft));
