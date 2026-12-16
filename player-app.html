@@ -4407,7 +4407,7 @@
             // Merge with existing events, sort by time
             events = [...events, ...newEvents].sort((a,b) => wizardTimeToSecs(a.time) - wizardTimeToSecs(b.time));
 
-            saveEvents();
+            saveToStorage();
             updateScoreboard();
             updateMatrix();
             recalculatePossession();
