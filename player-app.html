@@ -4352,12 +4352,30 @@
             // Merge with existing events, sort by time
             events = [...events, ...newEvents].sort((a,b) => wizardTimeToSecs(a.time) - wizardTimeToSecs(b.time));
 
+            // Advance currentPeriod to match the generated events (never go backwards)
+            const hasSecondHalf = events.some(e => e.period === '2nd Half Started');
+            const hasFirstHalf = events.some(e => e.period === '1st Half Started');
+            if (hasSecondHalf && (currentPeriod === 'Not Started' || currentPeriod === '1st Half Started' || currentPeriod === '1st Half Ended')) {
+                currentPeriod = '2nd Half Started';
+            } else if (hasFirstHalf && currentPeriod === 'Not Started') {
+                currentPeriod = '1st Half Started';
+            }
+
             saveToStorage();
             updateScoreboard();
             updateMatrix();
             recalculatePossession();
             updateRecentEvents();
             updatePeriodStatus();
+            updatePeriodButtons();
+            updateTeamHeaders();
+
+            // Update scoreboard team name labels and event count
+            const statLabels = document.querySelectorAll('.stat-label');
+            if (statLabels[0]) statLabels[0].textContent = team1Name;
+            if (statLabels[2]) statLabels[2].textContent = team2Name;
+            const eventCountEl = document.getElementById('eventCount');
+            if (eventCountEl) eventCountEl.textContent = events.length;
 
             // Mark processed scores as generated (kept for display) and save draft for future additions
             const scoreCount = wizardDraft.scores.filter(sc => !sc.generated).length;
