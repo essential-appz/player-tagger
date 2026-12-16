@@ -3844,9 +3844,7 @@
                 rosters: { our: Array.from({length:15},(_,i)=>({num:i+1,name:''})),
                             opp: Array.from({length:15},(_,i)=>({num:i+1,name:''})) },
                 scores: [],
-                kickouts: { our1stWon:0, our1stLost:0, opp1stWon:0, opp1stLost:0,
-                             our2ndWon:0, our2ndLost:0, opp2ndWon:0, opp2ndLost:0 },
-                toggles: { shots:true, attacks:true, fouls:true, kickouts:true },
+                toggles: { shots:true, attacks:true, fouls:true },
                 savedAt: null
             };
         }
@@ -3948,11 +3946,7 @@
                     oppPoints: document.getElementById('wFinalOppPoints')?.value || '',
                 };
             } else if (wizardStep === 4) {
-                ['our1stWon','our1stLost','opp1stWon','opp1stLost',
-                 'our2ndWon','our2ndLost','opp2ndWon','opp2ndLost'].forEach(k => {
-                    wizardDraft.kickouts[k] = parseInt(document.getElementById('wko_' + k)?.value) || 0;
-                });
-                ['shots','attacks','fouls','kickouts'].forEach(k => {
+                ['shots','attacks','fouls'].forEach(k => {
                     const el = document.getElementById('wtog_' + k);
                     if (el) wizardDraft.toggles[k] = el.checked;
                 });
@@ -4259,35 +4253,72 @@
 
         // ---- Step 4: Kickouts ----
         function wizardStep4HTML() {
-            const k = wizardDraft.kickouts;
-            const t = wizardDraft.toggles;
-            const koRow = (label, key) => `
-                <div class="wizard-ko-row">
-                    <span>${label}</span>
-                    <input id="wko_${key}" type="number" min="0" value="${k[key]||0}">
-                </div>`;
+            const { toggles, setup } = wizardDraft;
+            const halfSecs = setup.halfLength * 60;
+            const t1 = escHtml(setup.team1 || 'OUR');
+            const t2 = escHtml(setup.team2 || 'OPP');
+
+            // Build KO list from pending (ungenerated) scores
+            const pending = distributeBlankTimes(wizardDraft.scores.filter(sc => !sc.generated), halfSecs);
+            const sorted = [...pending].sort((a,b) => wizardTimeToSecs(a.time) - wizardTimeToSecs(b.time));
+
+            const koDesc = (kicker, winner) => {
+                if (kicker === 'OUR') return winner === 'OUR' ? 'Own KO Won' : 'Own KO Lost';
+                return winner === 'OPP' ? 'Opp KO Won' : 'Opp KO Lost';
+            };
+
+            const koItems = [];
+            sorted.forEach((sc, idx) => {
+                if (idx === 0) return;
+                const prevSc = sorted[idx - 1];
+                const prevSecs = wizardTimeToSecs(prevSc.time);
+                const scoreSecs = wizardTimeToSecs(sc.time);
+                const crossesHalf = prevSecs < halfSecs && scoreSecs >= halfSecs;
+                const kicker = prevSc.team === 'OUR' ? 'OPP' : 'OUR'; // opponent of scorer kicks out
+                const kickerName = kicker === 'OUR' ? t1 : t2;
+                const prevTeam = prevSc.team === 'OUR' ? t1 : t2;
+                const prevLabel = `${prevTeam}${prevSc.player ? ' #'+escHtml(prevSc.player) : ''} · ${prevSc.time||'~'} · ${escHtml(prevSc.type)}`;
+
+                const itemStyle = 'padding:8px 10px; border-bottom:1px solid #f0f0f0; font-size:13px;';
+                const badge = desc => `<span style="display:inline-block;padding:1px 6px;border-radius:3px;background:#fff3e0;color:#e65100;font-size:11px;font-weight:bold;margin-left:4px;">${desc}</span>`;
+
+                if (crossesHalf) {
+                    const desc1 = koDesc(kicker, sc.team);
+                    koItems.push(`<div style="${itemStyle}">
+                        <div style="color:#888;font-size:11px;margin-bottom:2px;">After ${prevLabel} — end of 1st half</div>
+                        <div>${kickerName} kick out${badge(desc1)}</div>
+                    </div>`);
+                    const kicker2 = sc.team === 'OUR' ? 'OPP' : 'OUR';
+                    const kicker2Name = kicker2 === 'OUR' ? t1 : t2;
+                    const desc2 = koDesc(kicker2, sc.team);
+                    koItems.push(`<div style="${itemStyle}background:#f8f8ff;">
+                        <div style="color:#888;font-size:11px;margin-bottom:2px;">2nd half kick-off</div>
+                        <div>${kicker2Name} kick out${badge(desc2)}</div>
+                    </div>`);
+                } else {
+                    const desc = koDesc(kicker, sc.team);
+                    koItems.push(`<div style="${itemStyle}">
+                        <div style="color:#888;font-size:11px;margin-bottom:2px;">After ${prevLabel}</div>
+                        <div>${kickerName} kick out${badge(desc)}</div>
+                    </div>`);
+                }
+            });
+
+            const koListHTML = koItems.length
+                ? `<div style="border:1px solid #e0e0e0;border-radius:6px;overflow:hidden;max-height:260px;overflow-y:auto;">${koItems.join('')}</div>`
+                : `<p style="color:#999;font-size:12px;margin:10px 0;">No scores entered yet — add scores in Step 3 to see inferred kickouts.</p>`;
+
             return `
-            <h3 style="margin:0 0 8px 0;">Kickout Totals <span style="font-size:12px;color:#999;font-weight:normal;">(optional)</span></h3>
-            <p style="font-size:12px; color:#888; margin-bottom:14px;">These help estimate kickout outcomes between scores. Skip if unknown.</p>
-            <div class="wizard-ko-grid">
-                <div class="wizard-ko-half">
-                    <h4>1st Half</h4>
-                    ${koRow('Our KO Won','our1stWon')}${koRow('Our KO Lost','our1stLost')}
-                    ${koRow('Opp KO Won','opp1stWon')}${koRow('Opp KO Lost','opp1stLost')}
-                </div>
-                <div class="wizard-ko-half">
-                    <h4>2nd Half</h4>
-                    ${koRow('Our KO Won','our2ndWon')}${koRow('Our KO Lost','our2ndLost')}
-                    ${koRow('Opp KO Won','opp2ndWon')}${koRow('Opp KO Lost','opp2ndLost')}
-                </div>
-            </div>
-            <h3 style="margin:18px 0 10px 0;">What to infer</h3>
-            <div style="display:flex; flex-direction:column; gap:8px; font-size:13px;">
-                ${['shots','attacks','fouls','kickouts'].map(k2 => `
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                    <input type="checkbox" id="wtog_${k2}" ${t[k2]?'checked':''}>
-                    ${{shots:'🔶 Shot events (before every score)',attacks:'🔶 Attack events (before play/goal scores)',
-                       fouls:'🔶 Foul Won events (before every free)',kickouts:'❓ Kickout events (estimated between scores)'}[k2]}
+            <h3 style="margin:0 0 4px 0;">Inferred Kickouts</h3>
+            <p style="font-size:12px;color:#888;margin:0 0 10px;">One kickout is inferred after each score. Outcome is based on who scores next.</p>
+            ${koListHTML}
+            <h3 style="margin:16px 0 10px 0;">What else to infer</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
+                ${['shots','attacks','fouls'].map(k2 => `
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                    <input type="checkbox" id="wtog_${k2}" ${toggles[k2]?'checked':''}>
+                    ${{shots:'🔶 Shot events (before every score)',attacks:'🔶 Attack events (before play/goal)',
+                       fouls:'🔶 Foul Won events (before every free)'}[k2]}
                 </label>`).join('')}
             </div>`;
         }
@@ -4305,7 +4336,7 @@
                     <span style="font-weight:bold;">${count}</span>
                 </div>` : '').join('');
             const total = Object.values(preview).reduce((s,v) => s + v.count, 0);
-            const scoreCount = wizardDraft.scores.length;
+            const scoreCount = wizardDraft.scores.filter(sc => !sc.generated).length;
             const existingNote = events.length > 0
                 ? `<div class="wizard-warning" style="margin-bottom:10px;">⚠️ ${events.length} existing events will be merged with wizard events and sorted by time.</div>` : '';
             return `
@@ -4334,7 +4365,7 @@
                 if (toggles.shots) shotCount++;
                 if (toggles.attacks && isPlay) attackCount++;
                 if (toggles.fouls && isFree) foulCount++;
-                if (toggles.kickouts && i > 0) {
+                if (i > 0) {
                     const prevSecs = wizardTimeToSecs(scores[i-1].time);
                     const thisSecs = wizardTimeToSecs(sc.time);
                     const crossesHalf = prevSecs < halfSecs && thisSecs >= halfSecs;
@@ -4386,23 +4417,23 @@
                 const isFree = sc.type === 'Point from Free';
                 const category = sc.player ? (sc.team + ' ' + sc.player) : 'Team Event';
 
-                // Estimated kickout between scores
-                if (toggles.kickouts && idx > 0) {
+                // Kickout always inferred after each score
+                if (idx > 0) {
                     const prevSc = sorted[idx-1];
                     const prevScoreSecs = wizardTimeToSecs(prevSc.time);
                     const prevPeriod = getPeriod(prevScoreSecs);
                     const crossesHalf = prevScoreSecs < halfSecs && scoreSecs >= halfSecs;
+                    const koKicker = prevSc.team === 'OUR' ? 'OPP' : 'OUR'; // opponent of scorer kicks out
 
                     if (crossesHalf) {
-                        // KO after first half score (at end of half)
                         const koTime1 = Math.min(prevScoreSecs + 30, halfSecs - 10);
-                        generated.push(makeKOEvent(prevSc.team, 'OPP', koTime1, prevPeriod, 'estimated'));
-                        // KO at start of second half
+                        generated.push(makeKOEvent(koKicker, sc.team, koTime1, prevPeriod, 'estimated'));
+                        const koKicker2 = sc.team === 'OUR' ? 'OPP' : 'OUR';
                         const koTime2 = halfSecs + 30;
-                        generated.push(makeKOEvent(sc.team === 'OUR' ? 'OPP' : 'OUR', sc.team, koTime2, '2nd Half Started', 'estimated'));
+                        generated.push(makeKOEvent(koKicker2, sc.team, koTime2, '2nd Half Started', 'estimated'));
                     } else {
                         const koTime = Math.min(prevScoreSecs + 30, scoreSecs - 25);
-                        generated.push(makeKOEvent(prevSc.team, sc.team, koTime, prevPeriod, 'estimated'));
+                        generated.push(makeKOEvent(koKicker, sc.team, koTime, prevPeriod, 'estimated'));
                     }
                 }
 
