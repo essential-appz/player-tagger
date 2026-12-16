@@ -1842,6 +1842,21 @@
             background: #ffebee;
             color: #c62828;
         }
+        .wizard-score-table .wscore-half-btn {
+            width: 100%;
+            padding: 5px 4px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #f3e5f5;
+            color: #6a1b9a;
+        }
+        .wizard-score-table .wscore-half-btn.second {
+            background: #e8eaf6;
+            color: #283593;
+        }
         .wizard-score-table .wdel-btn {
             background: none;
             border: none;
@@ -2124,6 +2139,8 @@
         body.dark-mode .wizard-score-table select { background: #2e2e32; color: #e2e2e2; border-color: #404044; }
         body.dark-mode .wizard-score-table .wscore-team-btn { background: #1a2f3a; color: #8ecb9b; border-color: #404044; }
         body.dark-mode .wizard-score-table .wscore-team-btn.opp { background: #2f1a1a; color: #ff7070; }
+        body.dark-mode .wizard-score-table .wscore-half-btn { background: #2d1a3a; color: #ce93d8; border-color: #404044; }
+        body.dark-mode .wizard-score-table .wscore-half-btn.second { background: #1a1a3a; color: #9fa8da; }
         body.dark-mode .wizard-inference-preview { background: #2e2e32; }
         body.dark-mode .wizard-inference-row { border-bottom-color: #404044; }
         body.dark-mode .wizard-inference-total { border-top-color: #404044; }
@@ -3979,26 +3996,30 @@
             <div style="overflow-x:auto; max-height:340px; overflow-y:auto;">
             <table class="wizard-score-table" id="wizardScoreTable">
                 <thead><tr>
-                    <th style="width:70px;">Time</th>
-                    <th style="width:60px;">Team</th>
-                    <th style="width:55px;">Player</th>
+                    <th style="width:68px;">Time (opt)</th>
+                    <th style="width:36px;">Half</th>
+                    <th style="width:52px;">Team</th>
+                    <th style="width:48px;">Player</th>
                     <th>Score Type</th>
                     <th style="width:28px;"></th>
                 </tr></thead>
                 <tbody id="wizardScoreBody">${rows}</tbody>
             </table>
             </div>
-            <p style="font-size:11px; color:#999; margin-top:8px;">Enter times as MM:SS · Tab between cells · Rows auto-sort on review</p>`;
+            <p style="font-size:11px; color:#999; margin-top:8px;">Time is optional — leave blank and set Half if unknown · Enter times as MM:SS · Half auto-detects when time is typed</p>`;
         }
 
         function wizardScoreRowHTML(i) {
             const sc = wizardDraft.scores[i] || {};
             const team = sc.team || 'OUR';
             const isOpp = team === 'OPP';
+            const half = sc.half || '1st';
+            const is2nd = half === '2nd';
             const typeOpts = WIZARD_SCORE_TYPES.map(t =>
                 `<option value="${t}" ${sc.type === t ? 'selected' : ''}>${t}</option>`).join('');
             return `<tr class="wscore-row">
-                <td><input class="wscore-time" type="text" value="${sc.time||''}" placeholder="MM:SS" maxlength="5" onkeyup="wizardTimeFormat(this)"></td>
+                <td><input class="wscore-time" type="text" value="${sc.time||''}" placeholder="MM:SS" maxlength="5" oninput="wizardTimeFormat(this)"></td>
+                <td><button class="wscore-half-btn${is2nd?' second':''}" onclick="toggleWizardHalfBtn(this)">${half}</button></td>
                 <td><button class="wscore-team-btn${isOpp?' opp':''}" onclick="toggleWizardTeamBtn(this)">${team}</button></td>
                 <td><input class="wscore-player" type="text" value="${sc.player||''}" placeholder="#" maxlength="3"></td>
                 <td><select class="wscore-type"><option value="">—</option>${typeOpts}</select></td>
@@ -4022,28 +4043,57 @@
             btn.className = 'wscore-team-btn' + (isOpp ? ' opp' : '');
         }
 
+        function toggleWizardHalfBtn(btn) {
+            const is2nd = btn.textContent.trim() === '1st';
+            btn.textContent = is2nd ? '2nd' : '1st';
+            btn.className = 'wscore-half-btn' + (is2nd ? ' second' : '');
+        }
+
         function wizardTimeFormat(inp) {
             let v = inp.value.replace(/[^0-9]/g,'');
             if (v.length > 2) v = v.slice(0,2) + ':' + v.slice(2,4);
             inp.value = v;
+            // Auto-detect half when a full MM:SS is entered
+            if (v.length === 5) {
+                const secs = wizardTimeToSecs(v);
+                const halfSecs = (wizardDraft?.setup?.halfLength || 30) * 60;
+                const halfBtn = inp.closest('tr')?.querySelector('.wscore-half-btn');
+                if (halfBtn) {
+                    const is2nd = secs >= halfSecs;
+                    halfBtn.textContent = is2nd ? '2nd' : '1st';
+                    halfBtn.className = 'wscore-half-btn' + (is2nd ? ' second' : '');
+                }
+            }
         }
 
         function collectScoreRows() {
             const rows = document.querySelectorAll('#wizardScoreBody .wscore-row');
             const scores = [];
             rows.forEach(row => {
-                const time = row.querySelector('.wscore-time')?.value?.trim();
+                const time = row.querySelector('.wscore-time')?.value?.trim() || '';
+                const halfBtn = row.querySelector('.wscore-half-btn');
+                const half = halfBtn?.textContent?.trim() || '1st';
                 const teamBtn = row.querySelector('.wscore-team-btn');
                 const team = teamBtn?.textContent?.trim() || 'OUR';
                 const player = row.querySelector('.wscore-player')?.value?.trim() || '';
                 const type = row.querySelector('.wscore-type')?.value || '';
-                if (time && type) scores.push({ time, team, player, type });
+                if (type) scores.push({ time, half, team, player, type });
             });
             return scores;
         }
 
         function downloadWizardTemplate() {
-            const csv = 'Time,Team,Player,Type\n05:22,OUR,14,Point from Play\n09:41,OPP,9,Goal\n14:03,OUR,7,Point from Free\n21:18,OPP,11,2 Pointer\n';
+            // Time is optional — leave blank and set Half if time unknown
+            const csv = [
+                'Time,Half,Team,Player,Type',
+                '05:22,1st,OUR,14,Point from Play',
+                '09:41,1st,OPP,9,Goal',
+                '14:03,1st,OUR,7,Point from Free',
+                ',1st,OPP,11,2 Pointer',       // no time — will be auto-distributed
+                ',2nd,OUR,14,Point from Play',  // no time
+                '37:18,2nd,OPP,9,Goal',
+                ',2nd,OUR,7,Point from Free',
+            ].join('\n') + '\n';
             const blob = new Blob([csv], { type: 'text/csv' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
@@ -4058,22 +4108,63 @@
             const reader = new FileReader();
             reader.onload = function(e) {
                 const lines = e.target.result.trim().split('\n').filter(l => l.trim());
-                // Skip header row if it contains non-numeric first token
-                const dataLines = lines.filter(l => !/^[a-zA-Z]/.test(l.trim().split(/[,\t]/)[0]));
+                if (lines.length === 0) return;
+
+                // Detect header row by checking if first row contains known column names
+                const firstParts = lines[0].split(/[,\t]/).map(p => p.trim().toLowerCase().replace(/^"|"$/g,''));
+                const knownHeaders = ['time','half','team','player','type'];
+                const hasHeader = firstParts.some(h => knownHeaders.includes(h));
+                const dataLines = hasHeader ? lines.slice(1) : lines;
+
+                // Map column indices from header; fall back to positional defaults
+                let colTime = -1, colHalf = -1, colTeam = -1, colPlayer = -1, colType = -1;
+                if (hasHeader) {
+                    firstParts.forEach((h, i) => {
+                        if (h === 'time') colTime = i;
+                        else if (h === 'half') colHalf = i;
+                        else if (h === 'team') colTeam = i;
+                        else if (h === 'player') colPlayer = i;
+                        else if (h === 'type') colType = i;
+                    });
+                } else {
+                    // Positional guess based on column count
+                    const testParts = (dataLines[0] || '').split(/[,\t]/);
+                    if (testParts.length >= 5) {
+                        colTime=0; colHalf=1; colTeam=2; colPlayer=3; colType=4;
+                    } else if (testParts.length >= 4) {
+                        colTime=0; colTeam=1; colPlayer=2; colType=3;
+                    } else {
+                        colTeam=0; colPlayer=1; colType=2;
+                    }
+                }
+
+                const halfSecs = (wizardDraft?.setup?.halfLength || 30) * 60;
                 const scores = [];
                 const errors = [];
                 dataLines.forEach((line, idx) => {
+                    if (!line.trim()) return;
                     const parts = line.split(/[,\t]/).map(p => p.trim().replace(/^"|"$/g,''));
-                    const [time, team, player, type] = parts;
-                    const validTypes = WIZARD_SCORE_TYPES;
-                    const normType = validTypes.find(t => t.toLowerCase() === (type||'').toLowerCase());
-                    const normTeam = (team||'').toUpperCase() === 'OPP' ? 'OPP' : 'OUR';
-                    if (!time || !normType) { errors.push('Row ' + (idx+1) + ': missing time or type'); return; }
-                    scores.push({ time, team: normTeam, player: player||'', type: normType });
+                    const time    = colTime   >= 0 ? (parts[colTime]   || '') : '';
+                    let   half    = colHalf   >= 0 ? (parts[colHalf]   || '').trim() : '';
+                    const teamRaw = colTeam   >= 0 ? (parts[colTeam]   || '') : '';
+                    const player  = colPlayer >= 0 ? (parts[colPlayer] || '') : '';
+                    const typeRaw = colType   >= 0 ? (parts[colType]   || '') : '';
+
+                    const normType = WIZARD_SCORE_TYPES.find(t => t.toLowerCase() === typeRaw.toLowerCase());
+                    if (!normType) { errors.push('Row ' + (idx+1) + ': unrecognised type "' + typeRaw + '"'); return; }
+                    const normTeam = teamRaw.toUpperCase() === 'OPP' ? 'OPP' : 'OUR';
+
+                    // Resolve half: explicit column, infer from time, or default to 1st
+                    if (!['1st','2nd'].includes(half)) {
+                        half = time ? (wizardTimeToSecs(time) >= halfSecs ? '2nd' : '1st') : '1st';
+                    }
+
+                    scores.push({ time, half, team: normTeam, player, type: normType });
                 });
+
                 if (errors.length) alert('Import warnings:\n' + errors.join('\n'));
+                if (scores.length === 0) { alert('No valid rows found in file.'); return; }
                 wizardDraft.scores = scores;
-                // Re-render step 3
                 document.getElementById('wizardStepContent').innerHTML = wizardStep3HTML();
             };
             reader.readAsText(file);
@@ -4146,9 +4237,11 @@
         }
 
         function wizardInferencePreview() {
-            const { scores, toggles } = wizardDraft;
-            let shotCount=0, attackCount=0, foulCount=0, koCount=0;
+            const { toggles } = wizardDraft;
             const halfSecs = wizardDraft.setup.halfLength * 60;
+            // Apply time distribution so blank-time scores are properly accounted for
+            const scores = distributeBlankTimes(wizardDraft.scores, halfSecs);
+            let shotCount=0, attackCount=0, foulCount=0, koCount=0;
             scores.forEach((sc, i) => {
                 const isPlay = ['Goal','Point from Play','2 Pointer'].includes(sc.type);
                 const isFree = sc.type === 'Point from Free';
@@ -4172,7 +4265,9 @@
         }
 
         function wizardFindGaps() {
-            const sorted = [...wizardDraft.scores].sort((a,b) => wizardTimeToSecs(a.time) - wizardTimeToSecs(b.time));
+            // Only compare scores that have an explicit time
+            const sorted = wizardDraft.scores.filter(s => s.time)
+                .sort((a,b) => wizardTimeToSecs(a.time) - wizardTimeToSecs(b.time));
             const gaps = [];
             const halfSecs = wizardDraft.setup.halfLength * 60;
             for (let i=1; i<sorted.length; i++) {
@@ -4188,8 +4283,10 @@
 
         // ---- Inference Engine ----
         function runWizardInference() {
-            const { scores, toggles, setup, rosters } = wizardDraft;
+            const { toggles, setup, rosters } = wizardDraft;
             const halfSecs = setup.halfLength * 60;
+            // Deep-copy and distribute blank times before sorting
+            const scores = distributeBlankTimes(wizardDraft.scores, halfSecs);
             const sorted = [...scores].sort((a,b) => wizardTimeToSecs(a.time) - wizardTimeToSecs(b.time));
             const generated = [];
 
@@ -4249,9 +4346,11 @@
                         period, type: sc.team, category, descriptors: 'Touch, Shot', source: 'inferred' });
                 }
 
-                // The score itself (confirmed)
-                generated.push({ timestamp: new Date().toISOString(), time: sc.time, timeApprox: false,
-                    period, type: sc.team, category, descriptors: 'Touch, ' + sc.type, source: 'manual' });
+                // The score itself — 'estimated' if its time was auto-distributed, otherwise 'manual'
+                generated.push({ timestamp: new Date().toISOString(), time: sc.time,
+                    timeApprox: sc.timeApprox || false,
+                    period, type: sc.team, category, descriptors: 'Touch, ' + sc.type,
+                    source: sc.timeApprox ? 'estimated' : 'manual' });
             });
 
             // Sort by time
@@ -4269,6 +4368,26 @@
             }
             return { timestamp: new Date().toISOString(), time: wizardSecsToTime(Math.max(timeSecs, 0)),
                 timeApprox: true, period, type: kickingTeam, category: 'Team Event', descriptors: desc, source };
+        }
+
+        // Evenly space timeless scores within their half so the inference engine has times for all events
+        function distributeBlankTimes(scores, halfLengthSecs) {
+            const result = scores.map(s => ({...s}));
+            ['1st', '2nd'].forEach(half => {
+                const halfStart = half === '1st' ? 0 : halfLengthSecs;
+                const halfEnd   = half === '1st' ? halfLengthSecs : halfLengthSecs * 2;
+                const timelessIdxs = result.reduce((acc, sc, i) => {
+                    if ((sc.half || '1st') === half && (!sc.time || sc.time === '')) acc.push(i);
+                    return acc;
+                }, []);
+                if (timelessIdxs.length === 0) return;
+                timelessIdxs.forEach((idx, n) => {
+                    const t = halfStart + ((n + 1) / (timelessIdxs.length + 1)) * (halfEnd - halfStart);
+                    result[idx].time = wizardSecsToTime(Math.round(t));
+                    result[idx].timeApprox = true;
+                });
+            });
+            return result;
         }
 
         function generateWizardEvents() {
