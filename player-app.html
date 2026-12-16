@@ -4292,11 +4292,6 @@
             const sorted = [...scores].sort((a,b) => wizardTimeToSecs(a.time) - wizardTimeToSecs(b.time));
             const generated = [];
 
-            // Build a name lookup from rosters
-            const nameLookup = {};
-            rosters.our.forEach(p => { if (p.name) nameLookup['OUR ' + p.num] = p.name; });
-            rosters.opp.forEach(p => { if (p.name) nameLookup['OPP ' + p.num] = p.name; });
-
             const getPeriod = secs => secs < halfSecs ? '1st Half Started' : '2nd Half Started';
 
             sorted.forEach((sc, idx) => {
@@ -4402,9 +4397,10 @@
             if (wizardDraft.setup.team1) team1Name = wizardDraft.setup.team1;
             if (wizardDraft.setup.team2) team2Name = wizardDraft.setup.team2;
 
-            // Apply rosters to playerNames
-            wizardDraft.rosters.our.forEach(p => { if (p.name) playerNames['OUR ' + p.num] = p.name; });
-            wizardDraft.rosters.opp.forEach(p => { if (p.name) playerNames['OPP ' + p.num] = p.name; });
+            // Apply rosters to player name maps
+            wizardDraft.rosters.our.forEach(p => { if (p.name) ourPlayerNames[p.num] = p.name; });
+            wizardDraft.rosters.opp.forEach(p => { if (p.name) oppPlayerNames[p.num] = p.name; });
+            persistPlayerNames();
 
             const newEvents = runWizardInference();
 
