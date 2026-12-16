@@ -3856,10 +3856,14 @@
             if (raw) {
                 try {
                     const saved = JSON.parse(raw);
-                    const d = new Date(saved.savedAt).toLocaleDateString();
-                    if (confirm('Resume wizard saved on ' + d + '?\n\nCancel to start fresh.')) {
+                    const d = saved.savedAt ? new Date(saved.savedAt).toLocaleDateString() : 'a previous session';
+                    const hasScores = saved.scores && saved.scores.length > 0;
+                    const msg = hasScores
+                        ? `Resume wizard from ${d}? (${saved.scores.length} score${saved.scores.length !== 1 ? 's' : ''} pending)\n\nCancel to start fresh.`
+                        : `Continue adding scores to ${saved.setup?.team1 || 'match'} from ${d}?\n\nCancel to start fresh.`;
+                    if (confirm(msg)) {
                         wizardDraft = saved;
-                        wizardStep = saved.step || 1;
+                        wizardStep = saved.step || 3;
                     } else {
                         wizardDraft = initWizardDraft();
                         wizardStep = 1;
@@ -4484,9 +4488,14 @@
             updateRecentEvents();
             updatePeriodStatus();
 
-            localStorage.removeItem('wizardDraft');
+            // Keep draft for continued use — clear processed scores but retain setup/rosters/kickouts
+            const scoreCount = wizardDraft.scores.length;
+            wizardDraft.scores = [];
+            wizardDraft.step = 3;
+            wizardDraft.savedAt = new Date().toISOString();
+            localStorage.setItem('wizardDraft', JSON.stringify(wizardDraft));
             closeWizard();
-            alert('✅ ' + newEvents.length + ' events generated from ' + wizardDraft.scores.length + ' scores.\n\nLoad a video to begin tagging.');
+            alert('✅ ' + newEvents.length + ' events generated from ' + scoreCount + ' scores.\n\nReopen the Wizard to add more scores.');
         }
 
         function escHtml(str) {
