@@ -4304,13 +4304,29 @@
                 }
             });
 
+            // KO after the final score (outcome unknown — default: kicker wins)
+            if (sorted.length > 0) {
+                const lastSc = sorted[sorted.length - 1];
+                const kicker = lastSc.team === 'OUR' ? 'OPP' : 'OUR';
+                const kickerName = kicker === 'OUR' ? t1 : t2;
+                const lastTeam = lastSc.team === 'OUR' ? t1 : t2;
+                const lastLabel = `${lastTeam}${lastSc.player ? ' #'+escHtml(lastSc.player) : ''} · ${lastSc.time||'~'} · ${escHtml(lastSc.type)}`;
+                const itemStyle = 'padding:8px 10px; border-bottom:1px solid #f0f0f0; font-size:13px;';
+                const badge = desc => `<span style="display:inline-block;padding:1px 6px;border-radius:3px;background:#fff3e0;color:#e65100;font-size:11px;font-weight:bold;margin-left:4px;">${desc}</span>`;
+                const desc = koDesc(kicker, kicker); // kicker wins by default
+                koItems.push(`<div style="${itemStyle}">
+                    <div style="color:#888;font-size:11px;margin-bottom:2px;">After ${lastLabel}</div>
+                    <div>${kickerName} kick out${badge(desc)}</div>
+                </div>`);
+            }
+
             const koListHTML = koItems.length
                 ? `<div style="border:1px solid #e0e0e0;border-radius:6px;overflow:hidden;max-height:260px;overflow-y:auto;">${koItems.join('')}</div>`
                 : `<p style="color:#999;font-size:12px;margin:10px 0;">No scores entered yet — add scores in Step 3 to see inferred kickouts.</p>`;
 
             return `
             <h3 style="margin:0 0 4px 0;">Inferred Kickouts</h3>
-            <p style="font-size:12px;color:#888;margin:0 0 10px;">One kickout is inferred after each score. Outcome is based on who scores next.</p>
+            <p style="font-size:12px;color:#888;margin:0 0 10px;">One kickout is inferred after each score. Outcome is based on who scores next; last kickout defaults to kicker winning.</p>
             ${koListHTML}
             <h3 style="margin:16px 0 10px 0;">What else to infer</h3>
             <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
@@ -4372,6 +4388,7 @@
                     koCount += crossesHalf ? 2 : 1;
                 }
             });
+            if (scores.length > 0) koCount++; // KO after the final score
             return {
                 'Score events (from your input)':  { count: scores.length, icon: '✅', source: 'manual' },
                 'Shot events (inferred)':          { count: shotCount,     icon: '🔶', source: 'inferred' },
@@ -4464,6 +4481,14 @@
                     period, type: sc.team, category, descriptors: 'Touch, ' + sc.type,
                     source: sc.timeApprox ? 'estimated' : 'manual' });
             });
+
+            // KO after the final score — kicker wins by default (outcome unknown)
+            if (sorted.length > 0) {
+                const lastSc = sorted[sorted.length - 1];
+                const lastSecs = wizardTimeToSecs(lastSc.time);
+                const lastKicker = lastSc.team === 'OUR' ? 'OPP' : 'OUR';
+                generated.push(makeKOEvent(lastKicker, lastKicker, lastSecs + 30, getPeriod(lastSecs), 'estimated'));
+            }
 
             // Sort by time
             generated.sort((a,b) => wizardTimeToSecs(a.time) - wizardTimeToSecs(b.time));
