@@ -2241,7 +2241,7 @@
         </div>
         <h1>Player Tagger <span class="version">v3.0</span></h1>
         <div class="header-right">
-            <button onclick="openWizard()" class="header-btn tagger-only" id="wizardBtn" title="Match Wizard — build event data from scores" style="background:#7c4dff; color:white;">🧙 Wizard</button>
+            <button onclick="openWizard()" class="header-btn tagger-only" id="wizardBtn" title="Match Wizard — build event data from scores" style="display:none; background:#7c4dff; color:white;">🧙 Wizard</button>
             <button id="darkModeBtn" onclick="toggleDarkMode()" class="header-btn" title="Toggle dark mode" style="flex:0 0 auto; padding:8px 10px; font-size:18px; background:transparent; color:#333; border:1px solid #ddd;">🌙</button>
             <button onclick="openLicenseModal()" class="header-btn premium-badge tagger-only" id="premiumBadge">
                 ⭐ Premium
@@ -4505,6 +4505,10 @@
             }
             if (headerPreload) {
                 headerPreload.style.display = gameMode === 'post-match' ? 'inline-block' : 'none';
+            }
+            const wizardBtn = document.getElementById('wizardBtn');
+            if (wizardBtn) {
+                wizardBtn.style.display = gameMode === 'post-match' ? 'inline-block' : 'none';
             }
         }
 
