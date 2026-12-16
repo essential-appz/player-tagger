@@ -3840,7 +3840,7 @@
         function initWizardDraft() {
             return {
                 step: 1,
-                setup: { team1: team1Name || '', team2: team2Name || '', date: '', competition: '', halfLength: 30 },
+                setup: { team1: team1Name || '', team2: team2Name || '', date: '', competition: '', halfLength: 30, finalScore: { ourGoals:'', ourPoints:'', oppGoals:'', oppPoints:'' } },
                 rosters: { our: Array.from({length:15},(_,i)=>({num:i+1,name:''})),
                             opp: Array.from({length:15},(_,i)=>({num:i+1,name:''})) },
                 scores: [],
@@ -3915,7 +3915,7 @@
             const content = document.getElementById('wizardStepContent');
             if (wizardStep === 1) content.innerHTML = wizardStep1HTML();
             else if (wizardStep === 2) content.innerHTML = wizardStep2HTML();
-            else if (wizardStep === 3) content.innerHTML = wizardStep3HTML();
+            else if (wizardStep === 3) { content.innerHTML = wizardStep3HTML(); updateWizardScoreCounter(); }
             else if (wizardStep === 4) content.innerHTML = wizardStep4HTML();
             else if (wizardStep === 5) {
                 content.innerHTML = wizardStep5HTML();
@@ -3937,6 +3937,12 @@
                 });
             } else if (wizardStep === 3) {
                 wizardDraft.scores = collectScoreRows();
+                wizardDraft.setup.finalScore = {
+                    ourGoals:  document.getElementById('wFinalOurGoals')?.value  || '',
+                    ourPoints: document.getElementById('wFinalOurPoints')?.value || '',
+                    oppGoals:  document.getElementById('wFinalOppGoals')?.value  || '',
+                    oppPoints: document.getElementById('wFinalOppPoints')?.value || '',
+                };
             } else if (wizardStep === 4) {
                 ['our1stWon','our1stLost','opp1stWon','opp1stLost',
                  'our2ndWon','our2ndLost','opp2ndWon','opp2ndLost'].forEach(k => {
@@ -3988,8 +3994,28 @@
         function wizardStep3HTML() {
             const scores = wizardDraft.scores.length ? wizardDraft.scores : [{}];
             const rows = scores.map((_,i) => wizardScoreRowHTML(i)).join('');
+            const fs = wizardDraft.setup.finalScore || {};
+            const t1 = escHtml(wizardDraft.setup.team1 || 'OUR');
+            const t2 = escHtml(wizardDraft.setup.team2 || 'OPP');
             return `
             <h3 style="margin:0 0 8px 0;">Score Timeline</h3>
+            <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:4px;">
+                <span style="font-size:12px; color:#888; white-space:nowrap;">Final score:</span>
+                <strong style="font-size:12px; color:#1565C0;">${t1}</strong>
+                <input id="wFinalOurGoals" type="number" min="0" max="99" value="${fs.ourGoals||''}" placeholder="0"
+                    style="width:34px; text-align:center; padding:2px 4px; font-size:13px;" oninput="updateWizardScoreCounter()">
+                <span style="font-weight:bold; font-size:14px;">-</span>
+                <input id="wFinalOurPoints" type="number" min="0" max="99" value="${fs.ourPoints||''}" placeholder="0"
+                    style="width:34px; text-align:center; padding:2px 4px; font-size:13px;" oninput="updateWizardScoreCounter()">
+                <span style="font-size:12px; color:#888; margin:0 2px;">v</span>
+                <input id="wFinalOppGoals" type="number" min="0" max="99" value="${fs.oppGoals||''}" placeholder="0"
+                    style="width:34px; text-align:center; padding:2px 4px; font-size:13px;" oninput="updateWizardScoreCounter()">
+                <span style="font-weight:bold; font-size:14px;">-</span>
+                <input id="wFinalOppPoints" type="number" min="0" max="99" value="${fs.oppPoints||''}" placeholder="0"
+                    style="width:34px; text-align:center; padding:2px 4px; font-size:13px;" oninput="updateWizardScoreCounter()">
+                <strong style="font-size:12px; color:#c62828;">${t2}</strong>
+            </div>
+            <div id="wizardScoreCounter" style="font-size:12px; min-height:18px; margin-bottom:8px;"></div>
             <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
                 <button class="control-btn primary" onclick="addWizardScoreRow()" style="flex:0 0 auto; padding:6px 14px; font-size:12px;">+ Add Row</button>
                 <button class="control-btn" onclick="document.getElementById('wizardScoreImport').click()" style="flex:0 0 auto; padding:6px 14px; font-size:12px; background:#607D8B;">📂 Import CSV</button>
@@ -4024,8 +4050,8 @@
                 <td><button class="wscore-half-btn${is2nd?' second':''}" onclick="toggleWizardHalfBtn(this)">${half}</button></td>
                 <td><button class="wscore-team-btn${isOpp?' opp':''}" onclick="toggleWizardTeamBtn(this)">${team}</button></td>
                 <td><input class="wscore-player" type="text" value="${sc.player||''}" placeholder="#" maxlength="3"></td>
-                <td><select class="wscore-type"><option value="">—</option>${typeOpts}</select></td>
-                <td><button class="wdel-btn" onclick="this.closest('tr').remove()">×</button></td>
+                <td><select class="wscore-type" onchange="updateWizardScoreCounter()"><option value="">—</option>${typeOpts}</select></td>
+                <td><button class="wdel-btn" onclick="deleteWizardScoreRow(this)">×</button></td>
             </tr>`;
         }
 
@@ -4037,18 +4063,54 @@
             tr.innerHTML = wizardScoreRowHTML(999).replace(/<tr[^>]*>/,'').replace(/<\/tr>/,'');
             tbody.appendChild(tr);
             tr.querySelector('.wscore-time')?.focus();
+            updateWizardScoreCounter();
+        }
+
+        function deleteWizardScoreRow(btn) {
+            btn.closest('tr').remove();
+            updateWizardScoreCounter();
         }
 
         function toggleWizardTeamBtn(btn) {
             const isOpp = btn.textContent.trim() === 'OUR';
             btn.textContent = isOpp ? 'OPP' : 'OUR';
             btn.className = 'wscore-team-btn' + (isOpp ? ' opp' : '');
+            updateWizardScoreCounter();
         }
 
         function toggleWizardHalfBtn(btn) {
             const is2nd = btn.textContent.trim() === '1st';
             btn.textContent = is2nd ? '2nd' : '1st';
             btn.className = 'wscore-half-btn' + (is2nd ? ' second' : '');
+        }
+
+        function updateWizardScoreCounter() {
+            const el = document.getElementById('wizardScoreCounter');
+            if (!el) return;
+            const ourGEl = document.getElementById('wFinalOurGoals');
+            const ourPEl = document.getElementById('wFinalOurPoints');
+            const oppGEl = document.getElementById('wFinalOppGoals');
+            const oppPEl = document.getElementById('wFinalOppPoints');
+            if (![ourGEl, ourPEl, oppGEl, oppPEl].some(inp => inp && inp.value !== '')) {
+                el.innerHTML = ''; return;
+            }
+            const ourG = parseInt(ourGEl?.value) || 0;
+            const ourP = parseInt(ourPEl?.value) || 0;
+            const oppG = parseInt(oppGEl?.value) || 0;
+            const oppP = parseInt(oppPEl?.value) || 0;
+            const ourTotal = ourG + ourP;
+            const oppTotal = oppG + oppP;
+            const grandTotal = ourTotal + oppTotal;
+            let ourLogged = 0, oppLogged = 0;
+            document.querySelectorAll('#wizardScoreBody .wscore-row').forEach(row => {
+                if (!row.querySelector('.wscore-type')?.value) return;
+                if (row.querySelector('.wscore-team-btn')?.textContent?.trim() === 'OUR') ourLogged++;
+                else oppLogged++;
+            });
+            const totalLogged = ourLogged + oppLogged;
+            const allDone = grandTotal > 0 && totalLogged === grandTotal;
+            const color = allDone ? '#2e7d32' : '#c62828';
+            el.innerHTML = `<span style="color:${color}; font-weight:600;">Logged: OUR ${ourLogged}/${ourTotal} &nbsp;·&nbsp; OPP ${oppLogged}/${oppTotal} &nbsp;·&nbsp; Total ${totalLogged}/${grandTotal}${allDone ? ' ✓' : ''}</span>`;
         }
 
         function wizardTimeFormat(inp) {
@@ -4166,8 +4228,16 @@
 
                 if (errors.length) alert('Import warnings:\n' + errors.join('\n'));
                 if (scores.length === 0) { alert('No valid rows found in file.'); return; }
+                // Preserve current final score inputs before re-rendering
+                wizardDraft.setup.finalScore = {
+                    ourGoals:  document.getElementById('wFinalOurGoals')?.value  || '',
+                    ourPoints: document.getElementById('wFinalOurPoints')?.value || '',
+                    oppGoals:  document.getElementById('wFinalOppGoals')?.value  || '',
+                    oppPoints: document.getElementById('wFinalOppPoints')?.value || '',
+                };
                 wizardDraft.scores = scores;
                 document.getElementById('wizardStepContent').innerHTML = wizardStep3HTML();
+                updateWizardScoreCounter();
             };
             reader.readAsText(file);
             event.target.value = '';
