@@ -4073,13 +4073,26 @@
             }
             const scoreNum = confirmed + 1;
             const pct = Math.round((confirmed/total)*100);
+            const pending = wizardDraft.scores.filter(sc => !sc.generated);
+            const loggedHTML = pending.length > 0 ? pending.map((sc, i) => {
+                const name = sc.team === 'OUR' ? t1 : t2;
+                const colour = sc.team === 'OUR' ? '#1565C0' : '#c62828';
+                return `<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 8px;font-size:11px;border-bottom:1px solid #f0f0f0;">
+                    <span><strong style="color:${colour};">${name}</strong>${sc.player?' #'+escHtml(sc.player):''} · ${escHtml(sc.type)}</span>
+                    <span style="color:#aaa;">${sc.time||'~'}</span>
+                </div>`;
+            }).join('') : `<div style="padding:6px 8px;font-size:11px;color:#bbb;">No scores yet</div>`;
             return `
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
                 <span style="font-size:12px;color:#888;">Score ${scoreNum} of ${total}</span>
                 <span style="font-size:12px;color:#888;">${confirmed} confirmed</span>
             </div>
-            <div style="background:#e0e0e0;border-radius:4px;height:5px;margin-bottom:12px;">
+            <div style="background:#e0e0e0;border-radius:4px;height:5px;margin-bottom:8px;">
                 <div style="background:#2196F3;border-radius:4px;height:5px;width:${pct}%;"></div></div>
+            <div style="border:1px solid #e8e8e8;border-radius:6px;overflow:hidden;margin-bottom:12px;">
+                <div style="padding:4px 8px;background:#f8f8f8;font-size:11px;color:#888;border-bottom:1px solid #e8e8e8;">Logged scores</div>
+                <div style="max-height:90px;overflow-y:auto;">${loggedHTML}</div>
+            </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
                 <button class="wscore-team-btn" id="w4TeamBtn" onclick="toggleW4Team()">OUR</button>
                 <input id="w4Player" type="text" placeholder="#" maxlength="3"
