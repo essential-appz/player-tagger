@@ -3848,7 +3848,9 @@
         function initWizardDraft() {
             return {
                 step: 1,
-                setup: { team1: team1Name || '', team2: team2Name || '', date: '', competition: '', halfLength: 30, finalScore: { ourGoals:'', ourPoints:'', oppGoals:'', oppPoints:'' } },
+                setup: { team1: team1Name || '', team2: team2Name || '', date: '', competition: '', halfLength: 30,
+                         finalScore: { ourGoals:'', ourPoints:'', oppGoals:'', oppPoints:'' },
+                         halfTimeScore: { ourGoals:'', ourPoints:'', oppGoals:'', oppPoints:'' } },
                 rosters: { our: Array.from({length:15},(_,i)=>({num:i+1,name:''})),
                             opp: Array.from({length:15},(_,i)=>({num:i+1,name:''})) },
                 scores: [],
@@ -3902,6 +3904,9 @@
 
         function wizardNext() {
             collectWizardStepData();
+            if (wizardStep === 3 && document.getElementById('wAutoFillScores')?.checked) {
+                generateScoresFromScoreline();
+            }
             if (wizardStep < WIZARD_STEPS) {
                 wizardStep++;
                 renderWizardStep();
@@ -3968,6 +3973,12 @@
                     oppGoals:  document.getElementById('wFinalOppGoals')?.value  || '',
                     oppPoints: document.getElementById('wFinalOppPoints')?.value || '',
                 };
+                wizardDraft.setup.halfTimeScore = {
+                    ourGoals:  document.getElementById('wHtOurGoals')?.value  || '',
+                    ourPoints: document.getElementById('wHtOurPoints')?.value || '',
+                    oppGoals:  document.getElementById('wHtOppGoals')?.value  || '',
+                    oppPoints: document.getElementById('wHtOppPoints')?.value || '',
+                };
             } else if (wizardStep === 4) {
                 // No-op — scores confirmed via confirmWizardScore()
             }
@@ -4011,26 +4022,43 @@
         // ---- Step 3: Scoreline ----
         function wizardStep3HTML() {
             const fs = wizardDraft.setup.finalScore || {};
+            const ht = wizardDraft.setup.halfTimeScore || {};
             const t1 = escHtml(wizardDraft.setup.team1 || 'OUR');
             const t2 = escHtml(wizardDraft.setup.team2 || 'OPP');
+            const scoreRowHTML = (prefix, og, op, ag, ap, label, oninp) => `
+            <div style="margin-bottom:18px;">
+                <div style="font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">${label}</div>
+                <div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;">
+                    <strong style="font-size:13px;color:#1565C0;min-width:36px;text-align:right;">${t1}</strong>
+                    <input id="${prefix}OurGoals" type="number" min="0" max="99" value="${og}" placeholder="0"
+                        style="width:58px;text-align:center;padding:8px 4px;font-size:28px;font-weight:700;border:2px solid #ddd;border-radius:6px;" oninput="${oninp}">
+                    <span style="font-weight:bold;font-size:22px;color:#555;">–</span>
+                    <input id="${prefix}OurPoints" type="number" min="0" max="99" value="${op}" placeholder="0"
+                        style="width:58px;text-align:center;padding:8px 4px;font-size:28px;font-weight:700;border:2px solid #ddd;border-radius:6px;" oninput="${oninp}">
+                    <span style="font-size:16px;color:#bbb;margin:0 6px;">v</span>
+                    <input id="${prefix}OppGoals" type="number" min="0" max="99" value="${ag}" placeholder="0"
+                        style="width:58px;text-align:center;padding:8px 4px;font-size:28px;font-weight:700;border:2px solid #ddd;border-radius:6px;" oninput="${oninp}">
+                    <span style="font-weight:bold;font-size:22px;color:#555;">–</span>
+                    <input id="${prefix}OppPoints" type="number" min="0" max="99" value="${ap}" placeholder="0"
+                        style="width:58px;text-align:center;padding:8px 4px;font-size:28px;font-weight:700;border:2px solid #ddd;border-radius:6px;" oninput="${oninp}">
+                    <strong style="font-size:13px;color:#c62828;min-width:36px;">${t2}</strong>
+                </div>
+                <div style="text-align:center;margin-top:4px;font-size:11px;color:#bbb;">Goals – Points</div>
+            </div>`;
             return `
-            <h3 style="margin:0 0 14px 0;">Final Score</h3>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-                <strong style="font-size:13px;color:#1565C0;">${t1}</strong>
-                <input id="wFinalOurGoals" type="number" min="0" max="99" value="${fs.ourGoals||''}" placeholder="0"
-                    style="width:44px;text-align:center;padding:6px 4px;font-size:16px;border:1px solid #ddd;border-radius:4px;" oninput="wizardUpdateScoreTotal()">
-                <span style="font-weight:bold;font-size:18px;">-</span>
-                <input id="wFinalOurPoints" type="number" min="0" max="99" value="${fs.ourPoints||''}" placeholder="0"
-                    style="width:44px;text-align:center;padding:6px 4px;font-size:16px;border:1px solid #ddd;border-radius:4px;" oninput="wizardUpdateScoreTotal()">
-                <span style="font-size:14px;color:#888;margin:0 6px;">v</span>
-                <input id="wFinalOppGoals" type="number" min="0" max="99" value="${fs.oppGoals||''}" placeholder="0"
-                    style="width:44px;text-align:center;padding:6px 4px;font-size:16px;border:1px solid #ddd;border-radius:4px;" oninput="wizardUpdateScoreTotal()">
-                <span style="font-weight:bold;font-size:18px;">-</span>
-                <input id="wFinalOppPoints" type="number" min="0" max="99" value="${fs.oppPoints||''}" placeholder="0"
-                    style="width:44px;text-align:center;padding:6px 4px;font-size:16px;border:1px solid #ddd;border-radius:4px;" oninput="wizardUpdateScoreTotal()">
-                <strong style="font-size:13px;color:#c62828;">${t2}</strong>
-            </div>
-            <div id="wScoreTotal" style="font-size:13px;color:#555;"></div>`;
+            <h3 style="margin:0 0 16px 0;">Scoreline</h3>
+            ${scoreRowHTML('wHt', ht.ourGoals||'', ht.ourPoints||'', ht.oppGoals||'', ht.oppPoints||'', 'Half-time Score', 'wizardUpdateScoreTotal()')}
+            ${scoreRowHTML('wFinal', fs.ourGoals||'', fs.ourPoints||'', fs.oppGoals||'', fs.oppPoints||'', 'Full-time Score', 'wizardUpdateScoreTotal()')}
+            <div id="wScoreTotal" style="font-size:13px;color:#555;text-align:center;margin-bottom:14px;"></div>
+            <div style="border:1px solid #e0e0e0;border-radius:8px;padding:12px 14px;background:#fafafa;">
+                <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;">
+                    <input type="checkbox" id="wAutoFillScores" style="width:18px;height:18px;margin-top:2px;flex-shrink:0;">
+                    <div>
+                        <div style="font-size:13px;font-weight:600;margin-bottom:2px;">Auto-generate scores</div>
+                        <div style="font-size:11px;color:#888;">Fills in score entries from the scoreline above, distributed evenly across each half. You can still review and edit in the next step.</div>
+                    </div>
+                </label>
+            </div>`;
         }
 
         function wizardUpdateScoreTotal() {
@@ -4041,6 +4069,34 @@
             const total = og+op+ag+ap;
             const el = document.getElementById('wScoreTotal');
             if (el) el.textContent = total > 0 ? `${total} score${total!==1?'s':''} to enter in the next step` : '';
+        }
+
+        function generateScoresFromScoreline() {
+            const { setup } = wizardDraft;
+            const fs = setup.finalScore || {};
+            const ht = setup.halfTimeScore || {};
+            // 1st half from HT score
+            const og1 = Math.max(0, parseInt(ht.ourGoals)||0);
+            const op1 = Math.max(0, parseInt(ht.ourPoints)||0);
+            const ag1 = Math.max(0, parseInt(ht.oppGoals)||0);
+            const ap1 = Math.max(0, parseInt(ht.oppPoints)||0);
+            // 2nd half = FT - HT
+            const og2 = Math.max(0, (parseInt(fs.ourGoals)||0) - og1);
+            const op2 = Math.max(0, (parseInt(fs.ourPoints)||0) - op1);
+            const ag2 = Math.max(0, (parseInt(fs.oppGoals)||0) - ag1);
+            const ap2 = Math.max(0, (parseInt(fs.oppPoints)||0) - ap1);
+            // Clear ungenerated scores and replace
+            wizardDraft.scores = wizardDraft.scores.filter(sc => sc.generated);
+            const addScores = (team, goals, points, half) => {
+                for (let i = 0; i < goals; i++)
+                    wizardDraft.scores.push({ time: '', half, team, player: '', type: 'Goal', chain: null });
+                for (let i = 0; i < points; i++)
+                    wizardDraft.scores.push({ time: '', half, team, player: '', type: 'Point from Play', chain: null });
+            };
+            addScores('OUR', og1, op1, '1st');
+            addScores('OPP', ag1, ap1, '1st');
+            addScores('OUR', og2, op2, '2nd');
+            addScores('OPP', ag2, ap2, '2nd');
         }
 
         // ---- Step 4: Enter Scores ----
