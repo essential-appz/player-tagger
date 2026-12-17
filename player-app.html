@@ -3889,14 +3889,10 @@
 
         function saveWizardAndClose() {
             collectWizardStepData();
-            // If on step 4 with all scores confirmed, generate events before closing
-            if (wizardStep === WIZARD_STEPS) {
-                const total = wizardTotalScores();
-                const confirmed = wizardConfirmedCount();
-                if (total > 0 && confirmed >= total) {
-                    generateWizardEvents();
-                    return;
-                }
+            // Generate any confirmed scores before closing so they aren't lost
+            if (wizardStep === WIZARD_STEPS && wizardConfirmedCount() > 0) {
+                generateWizardEvents();
+                return;
             }
             wizardDraft.step = wizardStep;
             wizardDraft.savedAt = new Date().toISOString();
