@@ -4082,11 +4082,24 @@
             const allScores = wizardDraft.scores;
             const loggedHTML = allScores.length > 0 ? allScores.map(sc => {
                 const name = sc.team === 'OUR' ? t1 : t2;
-                const colour = sc.generated ? '#aaa' : (sc.team === 'OUR' ? '#1565C0' : '#c62828');
+                const baseColour = sc.generated ? '#aaa' : (sc.team === 'OUR' ? '#1565C0' : '#c62828');
                 const tick = sc.generated ? ' <span style="color:#4CAF50;">✓</span>' : '';
-                return `<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 8px;font-size:11px;border-bottom:1px solid #f0f0f0;${sc.generated?'opacity:0.6;':''}">
-                    <span><strong style="color:${colour};">${name}</strong>${sc.player?' #'+escHtml(sc.player):''} · ${escHtml(sc.type)}${tick}</span>
-                    <span style="color:#aaa;">${sc.time||'~'}</span>
+                const chainEventsHTML = sc.chain && sc.chain.length > 0
+                    ? sc.chain.map(ev => {
+                        const evName = ev.team === 'OUR' ? t1 : t2;
+                        const evColour = sc.generated ? '#aaa' : (ev.team === 'OUR' ? '#1565C0' : '#c62828');
+                        return `<div style="display:flex;align-items:center;gap:4px;padding:1px 8px 1px 24px;font-size:10px;color:#888;">
+                            <strong style="color:${evColour};">${evName}</strong>${ev.player?' #'+escHtml(ev.player):''}
+                            <span>· ${escHtml(ev.descriptor)}</span>
+                        </div>`;
+                    }).join('')
+                    : '';
+                return `<div style="border-bottom:1px solid #f0f0f0;${sc.generated?'opacity:0.6;':''}">
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;font-size:11px;">
+                        <span><strong style="color:${baseColour};">${name}</strong>${sc.player?' #'+escHtml(sc.player):''} · ${escHtml(sc.type)}${tick}</span>
+                        <span style="color:#aaa;">${sc.time||'~'}</span>
+                    </div>
+                    ${chainEventsHTML}
                 </div>`;
             }).join('') : `<div style="padding:6px 8px;font-size:11px;color:#bbb;">No scores yet</div>`;
             return `
@@ -4097,8 +4110,8 @@
             <div style="background:#e0e0e0;border-radius:4px;height:5px;margin-bottom:8px;">
                 <div style="background:#2196F3;border-radius:4px;height:5px;width:${pct}%;"></div></div>
             <div style="border:1px solid #e8e8e8;border-radius:6px;overflow:hidden;margin-bottom:12px;">
-                <div style="padding:4px 8px;background:#f8f8f8;font-size:11px;color:#888;border-bottom:1px solid #e8e8e8;">Logged scores</div>
-                <div style="max-height:90px;overflow-y:auto;">${loggedHTML}</div>
+                <div style="padding:4px 8px;background:#f8f8f8;font-size:11px;color:#888;border-bottom:1px solid #e8e8e8;">Logged events</div>
+                <div style="max-height:110px;overflow-y:auto;">${loggedHTML}</div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
                 <button class="wscore-team-btn" id="w4TeamBtn" onclick="toggleW4Team()">OUR</button>
@@ -4170,18 +4183,39 @@
             const pending = wizardDraft.scores.filter(s => !s.generated);
             const prevSc = pending.length > 0 ? pending[pending.length - 1] : null;
             const chain = buildScoreEventChain(sc, prevSc, setup.team1||'OUR', setup.team2||'OPP');
-            rows.innerHTML = chain.map(r =>
-                `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #f5f5f5;font-size:12px;">
+            rows.innerHTML = chain.map((r, i) => {
+                const tagColour = r.tag === 'manual' ? '#4CAF50' : (r.tag === 'estimated' ? '#ff9800' : '#9c27b0');
+                if (!r.editable) {
+                    return `<div class="chain-event-row" data-chain-idx="${i}" data-chain-key="${r.key}" data-descriptor="${escHtml(r.descriptor)}"
+                        style="display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid #f5f5f5;font-size:12px;opacity:0.65;">
+                        <span style="font-size:14px;width:20px;text-align:center;">${r.icon}</span>
+                        <span style="flex:1;">${r.label}</span>
+                        <span style="font-size:10px;color:${tagColour};min-width:55px;text-align:right;">${r.tag}</span>
+                    </div>`;
+                }
+                return `<div class="chain-event-row" data-chain-idx="${i}" data-chain-key="${r.key}" data-descriptor="${escHtml(r.descriptor)}"
+                    style="display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid #f5f5f5;font-size:12px;">
                     <span style="font-size:14px;width:20px;text-align:center;">${r.icon}</span>
                     <span style="flex:1;">${r.label}</span>
-                    <span style="color:#bbb;font-size:11px;">${r.tag}</span>
-                </div>`).join('');
+                    <button class="wscore-team-btn${r.team==='OPP'?' opp':''}" data-chain-idx="${i}" onclick="toggleChainTeamBtn(this)"
+                        style="padding:3px 8px;font-size:11px;">${r.team}</button>
+                    ${r.showPlayer ? `<input type="text" value="${escHtml(r.player)}" placeholder="#" maxlength="3"
+                        style="width:34px;text-align:center;padding:3px 4px;font-size:12px;border:1px solid #ddd;border-radius:4px;">` : ''}
+                    <span style="font-size:10px;color:${tagColour};min-width:55px;text-align:right;">${r.tag}</span>
+                </div>`;
+            }).join('');
+        }
+
+        function toggleChainTeamBtn(btn) {
+            const isOpp = btn.textContent.trim() === 'OUR';
+            btn.textContent = isOpp ? 'OPP' : 'OUR';
+            btn.className = 'wscore-team-btn' + (isOpp ? ' opp' : '');
+            btn.style.padding = '3px 8px';
+            btn.style.fontSize = '11px';
         }
 
         function buildScoreEventChain(sc, prevSc, t1, t2) {
             const chain = [];
-            const teamName = sc.team === 'OUR' ? t1 : t2;
-            const playerStr = sc.player ? ` #${sc.player}` : '';
             const isPlay = ['Goal','Point from Play','2 Pointer'].includes(sc.type);
             const isFree = sc.type === 'Point from Free';
             if (prevSc) {
@@ -4190,12 +4224,13 @@
                 const desc = koKicker === 'OUR'
                     ? (sc.team === 'OUR' ? 'Own KO Won' : 'Own KO Lost')
                     : (sc.team === 'OPP' ? 'Opp KO Won' : 'Opp KO Lost');
-                chain.push({ icon: '⚽', label: `${kickerName} kick out · ${desc}`, tag: 'estimated' });
+                chain.push({ key: 'ko', icon: '⚽', descriptor: desc, label: `${kickerName} kick out · ${desc}`, tag: 'estimated', editable: false, team: koKicker, player: '', showPlayer: false });
             }
-            if (isFree) chain.push({ icon: '🔶', label: `${teamName} · Foul Won`, tag: 'inferred' });
-            if (isPlay) chain.push({ icon: '⚡', label: `${teamName} · Attack`, tag: 'inferred' });
-            chain.push({ icon: '🏃', label: `${teamName}${playerStr} · Shot`, tag: 'inferred' });
-            chain.push({ icon: '✅', label: `${teamName}${playerStr} · ${sc.type}${sc.time?' · '+sc.time:''}`, tag: sc.time?'manual':'estimated' });
+            chain.push({ key: 'possession', icon: '🏈', descriptor: 'Touch', label: 'Possession', tag: 'inferred', editable: true, team: sc.team, player: '', showPlayer: false });
+            if (isFree) chain.push({ key: 'foul', icon: '🔶', descriptor: 'Foul Won', label: 'Foul Won', tag: 'inferred', editable: true, team: sc.team, player: '', showPlayer: false });
+            if (isPlay) chain.push({ key: 'attack', icon: '⚡', descriptor: 'Attack', label: 'Attack', tag: 'inferred', editable: true, team: sc.team, player: '', showPlayer: false });
+            chain.push({ key: 'shot', icon: '🏃', descriptor: 'Shot', label: 'Shot', tag: 'inferred', editable: true, team: sc.team, player: sc.player||'', showPlayer: true });
+            chain.push({ key: 'score', icon: '✅', descriptor: sc.type, label: sc.type+(sc.time?' · '+sc.time:''), tag: sc.time?'manual':'estimated', editable: false, team: sc.team, player: sc.player||'', showPlayer: false });
             return chain;
         }
 
@@ -4206,7 +4241,21 @@
             const player = document.getElementById('w4Player')?.value?.trim() || '';
             const time = document.getElementById('w4Time')?.value?.trim() || '';
             const half = document.getElementById('w4HalfBtn')?.textContent?.trim() || '1st';
-            wizardDraft.scores.push({ time, half, team, player, type });
+            // Read chain from editable rows (skip ko and score)
+            const chain = [];
+            document.querySelectorAll('#w4PreviewRows .chain-event-row').forEach(row => {
+                const key = row.dataset.chainKey;
+                if (key === 'ko' || key === 'score') return;
+                const teamBtn = row.querySelector('.wscore-team-btn');
+                const playerInp = row.querySelector('input[type="text"]');
+                chain.push({
+                    key,
+                    descriptor: row.dataset.descriptor,
+                    team: teamBtn?.textContent?.trim() || team,
+                    player: playerInp?.value?.trim() || ''
+                });
+            });
+            wizardDraft.scores.push({ time, half, team, player, type, chain: chain.length > 0 ? chain : null });
             renderWizardStep();
         }
 
@@ -4265,25 +4314,39 @@
                     }
                 }
 
-                // Foul won (before free)
-                if (isFree) {
-                    const t = Math.max(scoreSecs - 10, prevSecs + 2);
-                    generated.push({ timestamp: new Date().toISOString(), time: wizardSecsToTime(t), timeApprox: true,
-                        period, type: sc.team, category: 'Team Event', descriptors: 'Foul Won', source: 'inferred' });
-                }
+                if (sc.chain && sc.chain.length > 0) {
+                    // Use stored editable chain
+                    const chainOffsets = { possession: 20, foul: 10, attack: 15, shot: 2 };
+                    sc.chain.forEach(ev => {
+                        const offset = chainOffsets[ev.key] || 5;
+                        const t = Math.max(scoreSecs - offset, prevSecs + 1);
+                        const cat = ev.player ? (ev.team + ' ' + ev.player) : 'Team Event';
+                        const desc = ev.key === 'possession' ? 'Touch' : (ev.key === 'shot' ? 'Touch, Shot' : ev.descriptor);
+                        generated.push({ timestamp: new Date().toISOString(), time: wizardSecsToTime(t), timeApprox: true,
+                            period, type: ev.team, category: cat, descriptors: desc, source: 'inferred' });
+                    });
+                } else {
+                    // Auto-infer chain from score type
+                    // Foul won (before free)
+                    if (isFree) {
+                        const t = Math.max(scoreSecs - 10, prevSecs + 2);
+                        generated.push({ timestamp: new Date().toISOString(), time: wizardSecsToTime(t), timeApprox: true,
+                            period, type: sc.team, category: 'Team Event', descriptors: 'Foul Won', source: 'inferred' });
+                    }
 
-                // Attack (before play/goal)
-                if (isPlay) {
-                    const t = Math.max(scoreSecs - 15, prevSecs + 2);
-                    generated.push({ timestamp: new Date().toISOString(), time: wizardSecsToTime(t), timeApprox: true,
-                        period, type: sc.team, category: 'Team Event', descriptors: 'Attack', source: 'inferred' });
-                }
+                    // Attack (before play/goal)
+                    if (isPlay) {
+                        const t = Math.max(scoreSecs - 15, prevSecs + 2);
+                        generated.push({ timestamp: new Date().toISOString(), time: wizardSecsToTime(t), timeApprox: true,
+                            period, type: sc.team, category: 'Team Event', descriptors: 'Attack', source: 'inferred' });
+                    }
 
-                // Shot (before every score)
-                {
-                    const t = Math.max(scoreSecs - 2, prevSecs + 1);
-                    generated.push({ timestamp: new Date().toISOString(), time: wizardSecsToTime(t), timeApprox: true,
-                        period, type: sc.team, category, descriptors: 'Touch, Shot', source: 'inferred' });
+                    // Shot (before every score)
+                    {
+                        const t = Math.max(scoreSecs - 2, prevSecs + 1);
+                        generated.push({ timestamp: new Date().toISOString(), time: wizardSecsToTime(t), timeApprox: true,
+                            period, type: sc.team, category, descriptors: 'Touch, Shot', source: 'inferred' });
+                    }
                 }
 
                 // The score itself — 'estimated' if its time was auto-distributed, otherwise 'manual'
