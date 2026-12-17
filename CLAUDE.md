@@ -4,14 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Player Logger is a mobile-first web application for tracking player events during GAA (Gaelic Athletic Association) sports games. The entire application is contained in a single `index.html` file with embedded CSS and JavaScript.
+Player Logger is a mobile-first web application for tracking player events during GAA (Gaelic Athletic Association) sports games. The entire application is contained in a single `player-app.html` file with embedded CSS and JavaScript.
 
 **Key Characteristics:**
-- Single-file application (no build process, no dependencies)
+- Single-file application (`player-app.html`) — no build process, no dependencies
 - Pure vanilla JavaScript, HTML, and CSS
-- LocalStorage-based persistence
-- Offline-capable PWA design
+- LocalStorage-based persistence + Firebase Realtime Database (Live Share)
+- Offline-capable PWA with service worker (currently `v1.47.0`)
 - Optimized for mobile/tablet use during live games
+- Deployed: https://essential-appz.github.io/player-tagger/ (GitHub Pages, `release-3.0` branch)
 
 ## Development
 
@@ -23,7 +24,12 @@ Player Logger is a mobile-first web application for tracking player events durin
 ### Data Storage
 All data persists in browser `localStorage`:
 - `categoryEvents`: Current game events array
+- `matchState`: `{ currentPeriod, team1Name, team2Name, gameName }` — persisted by `saveToStorage()`, restored by `loadEvents()` on startup
 - `gameSaves`: Array of saved game states (checkpoints and completed games)
+- `playerNames`: Player name maps (`ourPlayerNames` / `oppPlayerNames`, keyed by number)
+- `wizardDraft`: Match Wizard in-progress state
+
+**Critical**: `saveToStorage()` must save `matchState` alongside events, and `loadEvents()` must restore it and call `updateScoreboard()` + `updatePeriodButtons()` + `updateTeamHeaders()`. Without this, scoreboard shows 0:0 and period resets to 'Not Started' on page reload.
 
 ## Architecture
 
@@ -138,6 +144,65 @@ Modify `downloadCSV()` function (line 1473):
 **Touch Auto-inclusion**: "Touch" is automatically added to every event and cannot be removed. Other descriptors are optional.
 
 **Period Validation**: Players cannot be selected until a half is started (enforced in `selectCat()`).
+
+**Save Event Paths — ALL need `pushToFirebase()` and possession updates:**
+1. `saveEvent()` — regular events, auto-save on player tap
+2. `handlePitchMapClick()` — Goal/Point/2 Pointer/KO/T/O events (opens modal first)
+3. Throw-in handler — sets `currentPossessionTeam` directly
+4. `logAttack()` — logs Attack team event
+
+**Player name maps**: use `ourPlayerNames` / `oppPlayerNames` (keyed by number e.g. `{14:'John'}`), NOT `playerNames`. Persist with `persistPlayerNames()`. Save events with `saveToStorage()`, NOT `saveEvents()`.
+
+**Service Worker**: bump `CACHE_NAME` in `service-worker.js` after every deployment — PWA serves cached code and users won't get fixes otherwise.
+
+## Match Wizard
+
+Post-match feature for building event chains from a score timeline. Only visible in Post-Match mode (🧙 Wizard button in header).
+
+### 4-Step Flow
+1. **Setup** — team names, date, competition, half length
+2. **Rosters** — optional player names (numbers used if blank)
+3. **Scoreline** — final score only (Goals-Points v Goals-Points)
+4. **Enter Scores** — interactive loop: one score at a time, live inferred event chain preview, progress bar, Confirm → / Generate ✅
+
+### Key Wizard Functions
+- `initWizardDraft()` — initialises draft; `setup.finalScore = { ourGoals, ourPoints, oppGoals, oppPoints }`; no `toggles` field
+- `openWizard()` — checks localStorage, prompts resume (counts only ungenerated scores) or fresh start; resumes at `saved.step || 4`
+- `saveWizardAndClose()` — if any confirmed (ungenerated) scores exist, calls `generateWizardEvents()` before closing (works from any step); otherwise saves draft
+- `generateWizardEvents()` — runs inference, merges events, calls `saveToStorage()`; marks scores `generated:true`, sets `step=4`; also updates `currentPeriod`, scoreboard labels, event count, team headers
+- `wizardTotalScores()` — sum of goals+points from `setup.finalScore`
+- `wizardConfirmedCount()` — count of scores with `!generated`
+- `confirmWizardScore()` — reads step 4 form, pushes to `wizardDraft.scores`, re-renders
+- `buildScoreEventChain(sc, prevSc, t1, t2)` — live preview: KO from prev score, Foul/Attack/Shot/Score
+- `runWizardInference()` — always infers ALL events (Shot, Attack, Foul Won, KO) — no toggles
+- `distributeBlankTimes(scores, halfLengthSecs)` — evenly spaces timeless scores; sets `timeApprox: true`
+
+### Wizard State (localStorage `wizardDraft`)
+- Scores marked `generated: true` after `generateWizardEvents()` — kept in draft, filtered by inference engine (no duplicates)
+- Multi-session supported: close mid-way, reopen, continue adding remaining scores
+- Logged scores panel shows ALL scores (generated = muted + ✓, current session = team colour)
+- Resume prompt: "N scores pending" if ungenerated exist; "Continue adding scores" if all generated
+
+### Inferred Event `source` Field
+- `'manual'` — score with explicit time (solid border in log)
+- `'inferred'` — Shot / Attack / Foul Won (orange solid border)
+- `'estimated'` — KO events + auto-distributed times (orange dashed border)
+- `timeApprox: true` → time shown with `~` prefix in event log
+
+## Live Share
+
+Real-time read-only viewer sync via Firebase (project: player-tagger-live-3d048, europe-west1).
+
+- **Tagger**: 📡 Share button generates 6-char code, pushes state after every event
+- **Viewer**: opens `player-app.html?watch=CODE`, read-only, real-time WebSocket updates
+- `pushToFirebase()` must be called in BOTH `saveEvent()` AND `handlePitchMapClick()` paths
+- Firebase RTDB returns arrays as objects — use `Array.isArray() ? x : Object.values(x)`
+- CSS gotcha: viewer-only elements need CSS class for `display:none`, not inline styles
+
+## Dark Mode
+- Toggle: 🌙/☀️ button, calls `toggleDarkMode()`, persisted in localStorage
+- CSS: `body.dark-mode` block — dark grey bg `#1a1a1e`, pastel green `#8ecb9b` replaces blue
+- Possession label colours set via JS in `updateTeamHeaders()` (inline styles, not CSS)
 
 ## Browser Console Utilities
 
