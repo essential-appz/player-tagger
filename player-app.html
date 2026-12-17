@@ -8215,6 +8215,19 @@
 
         function loadEvents() {
             try {
+                // Restore match state (period, team names)
+                const savedState = localStorage.getItem('matchState');
+                if (savedState) {
+                    const ms = JSON.parse(savedState);
+                    if (ms.currentPeriod) currentPeriod = ms.currentPeriod;
+                    if (ms.team1Name) team1Name = ms.team1Name;
+                    if (ms.team2Name) team2Name = ms.team2Name;
+                    if (ms.gameName) gameName = ms.gameName;
+                    // Update scoreboard team labels
+                    const statLabels = document.querySelectorAll('.stat-label');
+                    if (statLabels[0]) statLabels[0].textContent = team1Name;
+                    if (statLabels[2]) statLabels[2].textContent = team2Name;
+                }
                 const saved = localStorage.getItem('categoryEvents');
                 if (saved) {
                     events = JSON.parse(saved);
@@ -8222,6 +8235,8 @@
                     if (events.length > 0) {
                         document.getElementById('eventCount').textContent = events.length;
                         updatePeriodStatus();
+                        updatePeriodButtons();
+                        updateScoreboard();
                         updateMatrix();
                         updateRecentEvents();
                         recalculatePossession();
@@ -8235,6 +8250,9 @@
         function saveToStorage() {
             try {
                 localStorage.setItem('categoryEvents', JSON.stringify(events));
+                localStorage.setItem('matchState', JSON.stringify({
+                    currentPeriod, team1Name, team2Name, gameName
+                }));
             } catch (e) {
                 console.log('Could not save');
             }
