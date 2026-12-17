@@ -3889,8 +3889,8 @@
 
         function saveWizardAndClose() {
             collectWizardStepData();
-            // Generate any confirmed scores before closing so they aren't lost
-            if (wizardStep === WIZARD_STEPS && wizardConfirmedCount() > 0) {
+            // Generate any confirmed (ungenerated) scores before closing
+            if (wizardConfirmedCount() > 0) {
                 generateWizardEvents();
                 return;
             }
