@@ -4063,10 +4063,11 @@
             if (total === 0) return `<p style="color:#c62828;font-size:13px;">No final score set. Go back to Step 3.</p>`;
             if (confirmed >= total) {
                 // All done — show summary
-                const pending = wizardDraft.scores.filter(sc => !sc.generated);
-                const scoreList = pending.map(sc => {
+                const scoreList = wizardDraft.scores.map(sc => {
                     const name = sc.team==='OUR'?t1:t2;
-                    return `<div style="font-size:12px;padding:4px 0;border-bottom:1px solid #f5f5f5;">${name}${sc.player?' #'+escHtml(sc.player):''} · ${sc.time||'~'} · ${escHtml(sc.type)}</div>`;
+                    const colour = sc.generated ? '#aaa' : (sc.team === 'OUR' ? '#1565C0' : '#c62828');
+                    const tick = sc.generated ? ' <span style="color:#4CAF50;">✓</span>' : '';
+                    return `<div style="font-size:12px;padding:4px 0;border-bottom:1px solid #f5f5f5;${sc.generated?'opacity:0.6;':''}"><strong style="color:${colour};">${name}</strong>${sc.player?' #'+escHtml(sc.player):''} · ${sc.time||'~'} · ${escHtml(sc.type)}${tick}</div>`;
                 }).join('');
                 return `
                 <div style="text-align:center;padding:8px 0 12px;">
@@ -4078,12 +4079,13 @@
             }
             const scoreNum = confirmed + 1;
             const pct = Math.round((confirmed/total)*100);
-            const pending = wizardDraft.scores.filter(sc => !sc.generated);
-            const loggedHTML = pending.length > 0 ? pending.map((sc, i) => {
+            const allScores = wizardDraft.scores;
+            const loggedHTML = allScores.length > 0 ? allScores.map(sc => {
                 const name = sc.team === 'OUR' ? t1 : t2;
-                const colour = sc.team === 'OUR' ? '#1565C0' : '#c62828';
-                return `<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 8px;font-size:11px;border-bottom:1px solid #f0f0f0;">
-                    <span><strong style="color:${colour};">${name}</strong>${sc.player?' #'+escHtml(sc.player):''} · ${escHtml(sc.type)}</span>
+                const colour = sc.generated ? '#aaa' : (sc.team === 'OUR' ? '#1565C0' : '#c62828');
+                const tick = sc.generated ? ' <span style="color:#4CAF50;">✓</span>' : '';
+                return `<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 8px;font-size:11px;border-bottom:1px solid #f0f0f0;${sc.generated?'opacity:0.6;':''}">
+                    <span><strong style="color:${colour};">${name}</strong>${sc.player?' #'+escHtml(sc.player):''} · ${escHtml(sc.type)}${tick}</span>
                     <span style="color:#aaa;">${sc.time||'~'}</span>
                 </div>`;
             }).join('') : `<div style="padding:6px 8px;font-size:11px;color:#bbb;">No scores yet</div>`;
