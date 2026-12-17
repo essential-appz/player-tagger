@@ -3225,6 +3225,7 @@
         let wizardDraft = null;
         let wizardStep = 1;
         const WIZARD_STEPS = 4;
+        let wzDragIdx = null;
 
         // Initialize
         function init() {
@@ -4099,6 +4100,94 @@
             addScores('OPP', ag2, ap2, '2nd');
         }
 
+        // ---- Wizard score log helpers ----
+        function wizardScoreLogHTML(scores, t1, t2) {
+            if (!scores.length) return `<div style="padding:6px 8px;font-size:11px;color:#bbb;">No scores yet</div>`;
+            return scores.map((sc, i) => {
+                const name = sc.team === 'OUR' ? t1 : t2;
+                const baseColour = sc.generated ? '#aaa' : (sc.team === 'OUR' ? '#1565C0' : '#c62828');
+                const tick = sc.generated ? ' <span style="color:#4CAF50;">✓</span>' : '';
+                const chainEventsHTML = sc.chain && sc.chain.length > 0
+                    ? sc.chain.map(ev => {
+                        const evName = ev.team === 'OUR' ? t1 : t2;
+                        const evColour = sc.generated ? '#aaa' : (ev.team === 'OUR' ? '#1565C0' : '#c62828');
+                        return `<div style="display:flex;align-items:center;gap:4px;padding:1px 8px 1px 24px;font-size:10px;color:#888;">
+                            <strong style="color:${evColour};">${evName}</strong>${ev.player?' #'+escHtml(ev.player):''}
+                            <span>· ${escHtml(ev.descriptor)}</span>
+                        </div>`;
+                    }).join('') : '';
+                if (sc.generated) {
+                    return `<div style="border-bottom:1px solid #f0f0f0;opacity:0.6;">
+                        <div style="display:flex;align-items:center;gap:4px;padding:4px 8px;font-size:11px;">
+                            <span style="flex:1;"><strong style="color:#aaa;">${name}</strong>${sc.player?' #'+escHtml(sc.player):''} · ${escHtml(sc.type)}${tick}</span>
+                            <span style="color:#ccc;">${sc.time||'~'}</span>
+                        </div>${chainEventsHTML}</div>`;
+                }
+                const is2nd = sc.half === '2nd';
+                return `<div draggable="true"
+                    ondragstart="wzDragStart(event,${i})" ondragover="wzDragOver(event,${i})"
+                    ondragleave="wzDragLeave(event)" ondrop="wzDrop(event,${i})" ondragend="wzDragEnd(event)"
+                    style="border-bottom:1px solid #f0f0f0;border-top:2px solid transparent;cursor:grab;">
+                    <div style="display:flex;align-items:center;gap:4px;padding:4px 8px;font-size:11px;">
+                        <span style="color:#ccc;font-size:13px;line-height:1;user-select:none;">⠿</span>
+                        <span style="flex:1;"><strong style="color:${baseColour};">${name}</strong>${sc.player?' #'+escHtml(sc.player):''} · ${escHtml(sc.type)}</span>
+                        <input type="text" value="${escHtml(sc.time||'')}" placeholder="MM:SS" maxlength="5"
+                            oninput="wizardTimeFormat(this);editScoreTime(${i},this.value)"
+                            style="width:46px;text-align:center;padding:2px 3px;font-size:11px;border:1px solid #ddd;border-radius:3px;">
+                        <button id="wzHalfBtn_${i}" onclick="toggleScoreHalf(${i})" class="wscore-half-btn${is2nd?' second':''}"
+                            style="padding:2px 5px;font-size:10px;">${is2nd?'2nd':'1st'}</button>
+                    </div>${chainEventsHTML}</div>`;
+            }).join('');
+        }
+
+        function wzDragStart(e, idx) {
+            wzDragIdx = idx;
+            e.dataTransfer.effectAllowed = 'move';
+            setTimeout(() => { if (e.target) e.target.style.opacity = '0.4'; }, 0);
+        }
+        function wzDragOver(e, idx) {
+            if (wzDragIdx === null || wzDragIdx === idx || wizardDraft.scores[idx]?.generated) return;
+            e.preventDefault();
+            e.currentTarget.style.borderTop = '2px solid #2196F3';
+        }
+        function wzDragLeave(e) { e.currentTarget.style.borderTop = '2px solid transparent'; }
+        function wzDrop(e, idx) {
+            e.preventDefault();
+            e.currentTarget.style.borderTop = '2px solid transparent';
+            if (wzDragIdx === null || wzDragIdx === idx) { wzDragIdx = null; return; }
+            const item = wizardDraft.scores.splice(wzDragIdx, 1)[0];
+            const targetIdx = wzDragIdx < idx ? idx - 1 : idx;
+            wizardDraft.scores.splice(targetIdx, 0, item);
+            wzDragIdx = null;
+            renderWizardStep();
+        }
+        function wzDragEnd(e) { e.target.style.opacity = ''; wzDragIdx = null; }
+
+        function editScoreTime(idx, value) {
+            if (!wizardDraft.scores[idx]) return;
+            wizardDraft.scores[idx].time = value;
+            if (value.length === 5) {
+                const halfSecs = (wizardDraft.setup?.halfLength || 30) * 60;
+                const is2nd = wizardTimeToSecs(value) >= halfSecs;
+                wizardDraft.scores[idx].half = is2nd ? '2nd' : '1st';
+                const btn = document.getElementById(`wzHalfBtn_${idx}`);
+                if (btn) {
+                    btn.textContent = is2nd ? '2nd' : '1st';
+                    btn.className = 'wscore-half-btn' + (is2nd ? ' second' : '');
+                }
+            }
+        }
+        function toggleScoreHalf(idx) {
+            if (!wizardDraft.scores[idx]) return;
+            const is2nd = wizardDraft.scores[idx].half !== '2nd';
+            wizardDraft.scores[idx].half = is2nd ? '2nd' : '1st';
+            const btn = document.getElementById(`wzHalfBtn_${idx}`);
+            if (btn) {
+                btn.textContent = is2nd ? '2nd' : '1st';
+                btn.className = 'wscore-half-btn' + (is2nd ? ' second' : '');
+            }
+        }
+
         // ---- Step 4: Enter Scores ----
         function wizardTotalScores() {
             const fs = wizardDraft.setup.finalScore || {};
@@ -4118,46 +4207,21 @@
             const t2 = escHtml(setup.team2 || 'OPP');
             if (total === 0) return `<p style="color:#c62828;font-size:13px;">No final score set. Go back to Step 3.</p>`;
             if (confirmed >= total) {
-                // All done — show summary
-                const scoreList = wizardDraft.scores.map(sc => {
-                    const name = sc.team==='OUR'?t1:t2;
-                    const colour = sc.generated ? '#aaa' : (sc.team === 'OUR' ? '#1565C0' : '#c62828');
-                    const tick = sc.generated ? ' <span style="color:#4CAF50;">✓</span>' : '';
-                    return `<div style="font-size:12px;padding:4px 0;border-bottom:1px solid #f5f5f5;${sc.generated?'opacity:0.6;':''}"><strong style="color:${colour};">${name}</strong>${sc.player?' #'+escHtml(sc.player):''} · ${sc.time||'~'} · ${escHtml(sc.type)}${tick}</div>`;
-                }).join('');
+                // All done — show editable/draggable summary
                 return `
-                <div style="text-align:center;padding:8px 0 12px;">
+                <div style="text-align:center;padding:8px 0 10px;">
                     <div style="font-size:22px;">✅</div>
                     <strong>All ${total} scores confirmed</strong>
+                    <div style="font-size:11px;color:#888;margin-top:3px;">Edit times or drag to reorder before generating</div>
                 </div>
-                <div style="max-height:180px;overflow-y:auto;border:1px solid #e8e8e8;border-radius:6px;padding:8px 10px;margin-bottom:10px;">${scoreList}</div>
+                <div style="border:1px solid #e8e8e8;border-radius:6px;overflow:hidden;margin-bottom:10px;">
+                    <div style="padding:4px 8px;background:#f8f8f8;font-size:11px;color:#888;border-bottom:1px solid #e8e8e8;">Scores to generate</div>
+                    <div style="max-height:220px;overflow-y:auto;">${wizardScoreLogHTML(wizardDraft.scores, t1, t2)}</div>
+                </div>
                 <button onclick="undoLastWizardScore()" style="font-size:11px;color:#999;background:none;border:none;cursor:pointer;padding:2px 0;display:block;margin-bottom:4px;">↩ Undo last score</button>`;
             }
             const scoreNum = confirmed + 1;
             const pct = Math.round((confirmed/total)*100);
-            const allScores = wizardDraft.scores;
-            const loggedHTML = allScores.length > 0 ? allScores.map(sc => {
-                const name = sc.team === 'OUR' ? t1 : t2;
-                const baseColour = sc.generated ? '#aaa' : (sc.team === 'OUR' ? '#1565C0' : '#c62828');
-                const tick = sc.generated ? ' <span style="color:#4CAF50;">✓</span>' : '';
-                const chainEventsHTML = sc.chain && sc.chain.length > 0
-                    ? sc.chain.map(ev => {
-                        const evName = ev.team === 'OUR' ? t1 : t2;
-                        const evColour = sc.generated ? '#aaa' : (ev.team === 'OUR' ? '#1565C0' : '#c62828');
-                        return `<div style="display:flex;align-items:center;gap:4px;padding:1px 8px 1px 24px;font-size:10px;color:#888;">
-                            <strong style="color:${evColour};">${evName}</strong>${ev.player?' #'+escHtml(ev.player):''}
-                            <span>· ${escHtml(ev.descriptor)}</span>
-                        </div>`;
-                    }).join('')
-                    : '';
-                return `<div style="border-bottom:1px solid #f0f0f0;${sc.generated?'opacity:0.6;':''}">
-                    <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;font-size:11px;">
-                        <span><strong style="color:${baseColour};">${name}</strong>${sc.player?' #'+escHtml(sc.player):''} · ${escHtml(sc.type)}${tick}</span>
-                        <span style="color:#aaa;">${sc.time||'~'}</span>
-                    </div>
-                    ${chainEventsHTML}
-                </div>`;
-            }).join('') : `<div style="padding:6px 8px;font-size:11px;color:#bbb;">No scores yet</div>`;
             return `
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
                 <span style="font-size:12px;color:#888;">Score ${scoreNum} of ${total}</span>
@@ -4167,7 +4231,7 @@
                 <div style="background:#2196F3;border-radius:4px;height:5px;width:${pct}%;"></div></div>
             <div style="border:1px solid #e8e8e8;border-radius:6px;overflow:hidden;margin-bottom:12px;">
                 <div style="padding:4px 8px;background:#f8f8f8;font-size:11px;color:#888;border-bottom:1px solid #e8e8e8;">Logged events</div>
-                <div style="max-height:110px;overflow-y:auto;">${loggedHTML}</div>
+                <div style="max-height:110px;overflow-y:auto;">${wizardScoreLogHTML(wizardDraft.scores, t1, t2)}</div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
                 <button class="wscore-team-btn" id="w4TeamBtn" onclick="toggleW4Team()">OUR</button>
