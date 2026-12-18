@@ -4820,6 +4820,7 @@
         let currentPossessionTeam = null;
         let editingEventIndex = null; // Track which event is being edited
         let editingCoordinateType = null; // Track whether editing 'kickout' or 'shot' coordinates
+        let editReturnToTimeline = false; // Reopen timeline after edit modal closes
 
         function loadVideoFromUrl() {
             const url = document.getElementById('videoUrlInput').value.trim();
@@ -5162,6 +5163,27 @@
             video.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
+        function startEditingEventFromTimeline(eventIndex) {
+            editReturnToTimeline = true;
+            document.getElementById('timelineModal').classList.remove('active');
+            startEditingEvent(eventIndex);
+        }
+
+        function updateChainedEventTimes(scoreIdx, oldTime, newTime) {
+            const scoreEvent = events[scoreIdx];
+            const scoreTimestamp = scoreEvent.timestamp;
+            const chainDescriptors = ['Possession', 'Attack', 'Shot', 'Own KO Won', 'Opp KO Won', 'Own KO Lost', 'Opp KO Lost'];
+            events.forEach((ev, idx) => {
+                if (idx === scoreIdx) return;
+                if (ev.timestamp === scoreTimestamp && ev.time === oldTime) {
+                    const descs = ev.descriptors.split(',').map(d => d.trim());
+                    if (descs.some(d => chainDescriptors.includes(d))) {
+                        ev.time = newTime;
+                    }
+                }
+            });
+        }
+
         function startEditingEvent(eventIndex) {
             if (eventIndex < 0 || eventIndex >= events.length) return;
 
@@ -5377,7 +5399,11 @@
             // Update timestamps (if in post-match mode and values were changed)
             if (gameMode === 'post-match') {
                 if (gameTime) {
+                    const oldTime = events[editingEventIndex].time;
                     events[editingEventIndex].time = gameTime;
+                    if (gameTime !== oldTime) {
+                        updateChainedEventTimes(editingEventIndex, oldTime, gameTime);
+                    }
                 }
                 if (videoTimeSeconds) {
                     events[editingEventIndex].videoTime = parseFloat(videoTimeSeconds);
@@ -5458,6 +5484,11 @@
             editingCoordinateType = null;
             // Clean up the video time data attribute
             document.getElementById('editEventVideoTime').removeAttribute('data-video-seconds');
+            if (editReturnToTimeline) {
+                editReturnToTimeline = false;
+                generateTimeline();
+                document.getElementById('timelineModal').classList.add('active');
+            }
         }
 
         function editEventCoordinatesOnPitch(type) {
@@ -6699,11 +6730,13 @@
         <tbody>
 `;
 
-            // Filter events that have scoring descriptors
-            const scoringEvents = events.filter(event => {
-                const descriptorList = event.descriptors.split(',').map(d => d.trim());
-                return descriptorList.some(d => ['Goal', 'Point from Play', 'Point from Free', '2 Pointer'].includes(d));
-            });
+            // Filter events that have scoring descriptors, retaining original index
+            const scoringEvents = events
+                .map((event, idx) => ({ ...event, _idx: idx }))
+                .filter(event => {
+                    const descriptorList = event.descriptors.split(',').map(d => d.trim());
+                    return descriptorList.some(d => ['Goal', 'Point from Play', 'Point from Free', '2 Pointer'].includes(d));
+                });
 
             if (scoringEvents.length === 0) {
                 html += `
@@ -6771,13 +6804,15 @@
                         rowBg = '#fff3e0'; // amber
                     }
 
+                    const editBtn = `<button onclick="startEditingEventFromTimeline(${event._idx})" title="Edit event"
+                        style="margin-left:4px;padding:1px 5px;font-size:10px;border:1px solid #90caf9;border-radius:3px;background:#e3f2fd;color:#1565c0;cursor:pointer;vertical-align:middle;">✏️</button>`;
                     if (event.type === 'OUR') {
                         html += `
             <tr>
                 <td style="background: ${rowBg};">${playerNum}</td>
                 <td class="score-cell" style="background: ${rowBg};">${scoreText}</td>
                 <td class="score-cell" style="background: ${rowBg};">${ourScore}</td>
-                <td class="match-time">${event.time}</td>
+                <td class="match-time" style="white-space:nowrap;">${event.time}${editBtn}</td>
                 <td class="score-cell">${oppScore}</td>
                 <td class="empty-cell">-</td>
                 <td class="empty-cell">-</td>
@@ -6789,7 +6824,7 @@
                 <td class="empty-cell">-</td>
                 <td class="empty-cell">-</td>
                 <td class="score-cell">${ourScore}</td>
-                <td class="match-time">${event.time}</td>
+                <td class="match-time" style="white-space:nowrap;">${event.time}${editBtn}</td>
                 <td class="score-cell" style="background: ${rowBg};">${oppScore}</td>
                 <td class="score-cell" style="background: ${rowBg};">${scoreText}</td>
                 <td style="background: ${rowBg};">${playerNum}</td>
