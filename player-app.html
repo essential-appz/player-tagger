@@ -10819,7 +10819,9 @@
                         style="width:38px;text-align:center;padding:5px 3px;font-size:12px;border:1px solid #c3ccd9;border-radius:4px;">
                     <div style="flex:1;">
                         <input type="text" value="${escHtml(row.time)}" placeholder="mm:ss" maxlength="5"
-                            oninput="swTimeInput(this,${row.id},'${row.half}')"
+                            oninput="swTimeTyping(this,${row.id},'${row.half}')"
+                            onblur="swTimeInput(this,${row.id},'${row.half}')"
+                            onfocus="this.select()"
                             style="width:100%;padding:5px;font-size:12px;border:1px solid ${!row.time||timeOk?'#c3ccd9':'#b42318'};border-radius:4px;box-sizing:border-box;">
                         ${!timeOk&&row.time?`<div style="font-size:9px;color:#b42318;">${row.half==='1st'?'00:00–30:00':'30:00–60:00'}</div>`:''}
                     </div>
@@ -10847,10 +10849,16 @@
             return half === '1st' ? secs >= 0 && secs <= 1800 : secs >= 1800 && secs <= 3600;
         }
 
+        function swTimeTyping(inp, id, half) {
+            // Allow typing freely — just strip non-digit/colon chars
+            inp.value = inp.value.replace(/[^0-9:]/g,'');
+            swUpdateRow(id, 'time', inp.value);
+        }
+
         function swTimeInput(inp, id, half) {
             let v = inp.value.replace(/[^0-9:]/g,'');
-            // Auto-expand bare minutes on blur: "5" → "05:00", "12" → "12:00"
-            if (!v.includes(':')) {
+            // Auto-expand bare digits on blur: "5" → "05:00", "12" → "12:00", "1030" → "10:30"
+            if (v && !v.includes(':')) {
                 if (v.length <= 2) {
                     v = v.padStart(2,'0') + ':00';
                 } else {
@@ -10858,7 +10866,7 @@
                 }
             }
             inp.value = v;
-            swUpdateRow(id, 'time', inp.value);
+            swUpdateRow(id, 'time', v);
         }
 
         function swUpdateRow(id, field, value) {
