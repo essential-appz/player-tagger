@@ -2297,11 +2297,10 @@
             <button onclick="openNewGameModal()" class="header-btn tagger-only">⚙️ Settings</button>
             <button id="headerInMatchBtn" onclick="setGameMode('in-match')" class="header-btn mode-btn active-mode tagger-only">In-Match</button>
             <button id="headerPostMatchBtn" onclick="setGameMode('post-match')" class="header-btn mode-btn tagger-only">Post-Match</button>
-            <button id="headerPreloadBtn" onclick="openPreloadModal()" class="header-btn tagger-only" style="display:none;">Pre-load Data</button>
         </div>
         <h1>Player Tagger <span class="version">v3.0</span></h1>
         <div class="header-right">
-            <button onclick="openScoreWizard()" class="header-btn tagger-only" id="wizardBtn" title="Score Events — generate match events from scores" style="display:none; background:#2f6fd6; color:white;">🏆 Score Events</button>
+            <button onclick="openScoreWizard()" class="header-btn tagger-only" id="wizardBtn" title="Preload Data — generate match events from scores" style="display:none; background:#2f6fd6; color:white;">📋 Preload Data</button>
             <button id="darkModeBtn" onclick="toggleDarkMode()" class="header-btn" title="Toggle dark mode" style="flex:0 0 auto; padding:8px 10px; font-size:18px; background:transparent; color:#333; border:1px solid #ddd;">🌙</button>
             <button onclick="openLicenseModal()" class="header-btn premium-badge tagger-only" id="premiumBadge">
                 ⭐ Premium
@@ -4706,13 +4705,9 @@
             // Header buttons
             const headerIn = document.getElementById('headerInMatchBtn');
             const headerPost = document.getElementById('headerPostMatchBtn');
-            const headerPreload = document.getElementById('headerPreloadBtn');
             if (headerIn && headerPost) {
                 headerIn.classList.toggle('active-mode', gameMode === 'in-match');
                 headerPost.classList.toggle('active-mode', gameMode === 'post-match');
-            }
-            if (headerPreload) {
-                headerPreload.style.display = gameMode === 'post-match' ? 'inline-block' : 'none';
             }
             const wizardBtn = document.getElementById('wizardBtn');
             if (wizardBtn) {
@@ -10652,7 +10647,7 @@
 
         function openScoreWizard() {
             if (events.length > 0) {
-                if (!confirm(`Opening Score Events will clear the current game (${events.length} event${events.length !== 1 ? 's' : ''}). Continue?`)) return;
+                if (!confirm(`Opening Preload Data will clear the current game (${events.length} event${events.length !== 1 ? 's' : ''}). Continue?`)) return;
                 clearData(true);
             }
             const saved = localStorage.getItem('swDraft');
@@ -11052,7 +11047,7 @@
         <div class="modal-content sw-modal-content">
             <div class="modal-header" style="flex-shrink:0;">
                 <div>
-                    <h2 style="margin:0;font-size:17px;">🏆 Score Events</h2>
+                    <h2 style="margin:0;font-size:17px;">📋 Preload Data</h2>
                     <div id="swStepInd" style="font-size:11px;color:#888;margin-top:2px;"></div>
                 </div>
                 <button class="modal-close" onclick="closeSW()">&times;</button>
