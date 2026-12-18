@@ -11052,6 +11052,8 @@
             });
             localStorage.setItem('gameSaves', JSON.stringify(saves));
             loadSavedGamesList();
+            const savedOffset1 = swDraft.videoOffset1 || '';
+            const savedOffset2 = swDraft.videoOffset2 || '';
             localStorage.removeItem('swDraft');
             swDraft = null;
             document.getElementById('scoreWizardModal').classList.remove('active');
@@ -11061,8 +11063,8 @@
                 video.load();
                 setupVideoEventListeners();
                 // Apply half markers if set
-                const o1 = swDraft ? swDraft.videoOffset1 : '';
-                const o2 = swDraft ? swDraft.videoOffset2 : '';
+                const o1 = savedOffset1;
+                const o2 = savedOffset2;
                 if (o1) {
                     videoFirstHalfOffset = parseTimeToSeconds(o1);
                     localStorage.setItem('videoFirstHalfOffset', videoFirstHalfOffset);
