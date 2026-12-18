@@ -10651,6 +10651,10 @@
         }
 
         function openScoreWizard() {
+            if (events.length > 0) {
+                if (!confirm(`Opening Score Events will clear the current game (${events.length} event${events.length !== 1 ? 's' : ''}). Continue?`)) return;
+                clearData(true);
+            }
             const saved = localStorage.getItem('swDraft');
             if (saved) {
                 try {
