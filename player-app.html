@@ -1981,7 +1981,7 @@
 
         /* ===== SCORE WIZARD ===== */
         .sw-modal-content {
-            max-width: 460px; width: 95%; max-height: 90vh;
+            max-width: 560px; width: 95%; max-height: 90vh;
             display: flex; flex-direction: column;
         }
         .sw-tab-btn {
@@ -10631,6 +10631,7 @@
         let swDraft = null;
         let swScreen = 1;
         let swTab = 'ht';
+        let swVideoFile = null;
         let swDragIdx = null;
         let swDragHalf = null;
 
@@ -10753,6 +10754,15 @@
             <div style="display:flex;gap:10px;">
                 ${teamCard(swDraft.team1,'#1e40af','our')}
                 ${teamCard(swDraft.team2,'#991b1b','opp')}
+            </div>
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e8ecf0;">
+                <label style="font-size:12px;color:#555;display:block;margin-bottom:6px;">Video file <span style="color:#aaa;font-weight:400;">(optional — loaded into player on generate)</span></label>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <button onclick="document.getElementById('swVideoInput').click()"
+                        style="font-size:12px;padding:6px 12px;border:1px solid #c3ccd9;border-radius:6px;background:#f7f9fc;cursor:pointer;white-space:nowrap;">📁 Choose file</button>
+                    <input type="file" id="swVideoInput" accept="video/*" style="display:none;" onchange="swSetVideoFile(this)">
+                    <span id="swVideoName" style="font-size:11px;color:#888;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${swVideoFile ? escHtml(swVideoFile.name) : 'No file chosen'}</span>
+                </div>
             </div>`;
         }
 
@@ -10986,6 +10996,12 @@
                    swDraft.scoreRows.every(r => swValidateTime(r.time, r.half));
         }
 
+        function swSetVideoFile(inp) {
+            swVideoFile = inp.files[0] || null;
+            const nameEl = document.getElementById('swVideoName');
+            if (nameEl) nameEl.textContent = swVideoFile ? swVideoFile.name : 'No file chosen';
+        }
+
         function swGenerate() {
             if (!swCanGenerate()) return;
             const { scoreRows, inferred, team1, team2, ht } = swDraft;
@@ -11022,6 +11038,13 @@
             localStorage.removeItem('swDraft');
             swDraft = null;
             document.getElementById('scoreWizardModal').classList.remove('active');
+            if (swVideoFile) {
+                const video = document.getElementById('matchVideo');
+                video.src = URL.createObjectURL(swVideoFile);
+                video.load();
+                setupVideoEventListeners();
+                swVideoFile = null;
+            }
             alert(`✅ Generated ${generatedEvents.length} events\n\n"${matchName}" is now in your saved matches list.`);
         }
 
