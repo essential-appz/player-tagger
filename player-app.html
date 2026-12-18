@@ -4662,10 +4662,11 @@
             if (headerPreload) {
                 headerPreload.style.display = gameMode === 'post-match' ? 'inline-block' : 'none';
             }
-            const wizardBtn = document.getElementById('wizardBtn');
-            if (wizardBtn) {
-                wizardBtn.style.display = gameMode === 'post-match' ? 'inline-block' : 'none';
-            }
+            // Wizard temporarily disabled
+            // const wizardBtn = document.getElementById('wizardBtn');
+            // if (wizardBtn) {
+            //     wizardBtn.style.display = gameMode === 'post-match' ? 'inline-block' : 'none';
+            // }
         }
 
         function updateVideoVisibility() {
