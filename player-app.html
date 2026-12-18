@@ -10804,7 +10804,7 @@
                 const isOur = row.team === 'OUR';
                 const name = isOur ? t1 : t2;
                 const timeOk = !row.time || swValidateTime(row.time, row.half);
-                const incomplete = !row.player || !row.time || !timeOk;
+                const incomplete = !row.time || !timeOk;
                 return `<div class="sw-score-row-item${incomplete?' incomplete':''}" data-id="${row.id}" data-half="${row.half}" data-idx="${idx}"
                     draggable="true"
                     ondragstart="swDragStart(event,${idx},'${row.half}')"
@@ -10836,7 +10836,7 @@
             <div style="margin-top:16px;"></div>
             ${halfHeader('2nd Half', rows2.length)}
             ${rows2.length ? rows2.map(r=>renderRow(r,rows.indexOf(r))).join('') : '<p style="font-size:12px;color:#888;padding:6px 0;">No 2nd half scores.</p>'}
-            <p style="font-size:11px;color:#b45309;margin-top:12px;">Rows with a dashed border need a player # and valid time.</p>`;
+            <p style="font-size:11px;color:#b45309;margin-top:12px;">Rows with a dashed border need a valid time. Player # is optional — enter just the minute (e.g. 5) to auto-fill as 05:00.</p>`;
         }
 
         function swValidateTime(timeStr, half) {
@@ -10849,8 +10849,15 @@
         }
 
         function swTimeInput(inp, id, half) {
-            let v = inp.value.replace(/[^0-9]/g,'');
-            if (v.length > 2) v = v.slice(0,2)+':'+v.slice(2,4);
+            let v = inp.value.replace(/[^0-9:]/g,'');
+            // Auto-expand bare minutes on blur: "5" → "05:00", "12" → "12:00"
+            if (!v.includes(':')) {
+                if (v.length <= 2) {
+                    v = v.padStart(2,'0') + ':00';
+                } else {
+                    v = v.slice(0,2)+':'+v.slice(2,4);
+                }
+            }
             inp.value = v;
             swUpdateRow(id, 'time', inp.value);
         }
@@ -10862,7 +10869,7 @@
             const el = document.querySelector(`[data-id="${id}"]`);
             if (el) {
                 const timeOk = !row.time || swValidateTime(row.time, row.half);
-                const incomplete = !row.player || !row.time || !timeOk;
+                const incomplete = !row.time || !timeOk;
                 el.classList.toggle('incomplete', incomplete);
             }
         }
@@ -10896,7 +10903,7 @@
             const inf = swDraft.inferred;
             const t1 = escHtml(swDraft.team1), t2 = escHtml(swDraft.team2);
             const N = rows.length;
-            const done = r => r.player && swValidateTime(r.time, r.half);
+            const done = r => swValidateTime(r.time, r.half);
 
             const scoreCard = (label, type) => {
                 const all = rows.filter(r => r.type === type);
@@ -10943,7 +10950,7 @@
                 <div class="sw-progress-bar"><div class="sw-progress-fill" style="width:${totalPct}%;background:${totalDone===N?'#1f7a3a':'#b45309'};"></div></div>
             </div>
             ${remaining>0
-                ? `<p style="font-size:12px;color:#b42318;margin:0 0 12px;">⚠️ ${remaining} event${remaining>1?'s':''} still need a player # and valid time.</p>`
+                ? `<p style="font-size:12px;color:#b42318;margin:0 0 12px;">⚠️ ${remaining} event${remaining>1?'s':''} still need a valid time.</p>`
                 : `<p style="font-size:12px;color:#1f7a3a;margin:0 0 12px;">✅ All events complete.</p>`}
             <div style="background:#f8f9fb;border:1px solid #c3ccd9;border-radius:8px;padding:12px;margin-bottom:10px;">
                 <div style="font-weight:700;font-size:13px;margin-bottom:8px;">Inferred events</div>
@@ -10969,7 +10976,7 @@
 
         function swCanGenerate() {
             return swDraft.scoreRows.length > 0 &&
-                   swDraft.scoreRows.every(r => r.player && swValidateTime(r.time, r.half));
+                   swDraft.scoreRows.every(r => swValidateTime(r.time, r.half));
         }
 
         function swGenerate() {
